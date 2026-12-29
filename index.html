@@ -51,6 +51,12 @@ h1{margin:2px 0 4px;font-family:var(--display);font-weight:800;font-size:36px;li
 .rbtn{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 8px;min-height:44px;min-width:44px;font-size:13px;font-weight:700}
 .rbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .rmsg:empty{display:none}
+.sw{display:flex;align-items:center;gap:12px;background:transparent;border:0;padding:4px 0;min-height:48px;font-weight:700;font-size:17px;color:var(--muted)}
+.sw small{font-weight:600;font-size:13px}
+.sw .track{width:56px;height:32px;border-radius:99px;background:var(--accent);padding:4px;flex:none}
+.sw .knob{display:block;width:24px;height:24px;border-radius:50%;background:var(--accent-ink);transition:transform .15s}
+.sw[aria-checked="true"] .knob{transform:translateX(24px)}
+.sw[aria-checked="false"] .k,.sw[aria-checked="true"] .l{color:var(--ink)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--line);border-radius:12px;padding:4px}
 .seg button{background:transparent;border:0;border-radius:9px;min-height:44px;font-weight:700;font-size:15px}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent)}
@@ -137,6 +143,9 @@ details.card ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:co
         <button type="button" class="rbtn" data-radio="upbeat" aria-pressed="false">Up</button>
       </div>
     </div>
+    <button type="button" class="sw" id="lenSw" role="switch" aria-checked="false" aria-label="Lange Version, 25 Minuten">
+      <span class="k">Kurz <small>15 Min</small></span><span class="track"><span class="knob"></span></span><span class="l">Lang <small>25 Min</small></span>
+    </button>
     <p class="stat" id="weekStat"></p>
     <p class="stat rmsg" aria-live="polite"></p>
   </header>
@@ -444,6 +453,7 @@ function planCard(key,done){
 
 function render(){
   $('weekLabel').textContent='Woche '+isoWeek(monday)+' · '+MN[monday.getMonth()]+' '+monday.getFullYear();
+  $('lenSw').setAttribute('aria-checked',String(store.len==='lang'));
   var cr=0,cl=0;for(var k=0;k<7;k++){if(isDone(k,'r'))cr++;if(isDone(k,'r')&&isLong(k))cl++;}
   $('weekStat').textContent='Diese Woche: '+cr+' von 7 Tagen'+(cl?', davon '+cl+' lang':'');
   $('week').innerHTML=days.map(function(d,i){
@@ -455,7 +465,6 @@ function render(){
   }).join('');
   var d=days[sel];
   var h='<h2 class="dh">'+(sel===idxToday?'Heute · ':'')+DL[sel]+', '+d.getDate()+'. '+MN[d.getMonth()]+'</h2>';
-  h+=seg('Laenge',store.len,[['kurz','Kurz · 15 Min'],['lang','Lang · 25 Min']]);
   h+=seg('Variante',variant(),[['A','Variante A'],['B','Variante B']]);
   h+=planCard(store.len+variant(),isDone(sel,'r'));
   h+='<p class="hint">Tippe eine Übung an, um nur sie zu starten.</p>';
@@ -698,13 +707,14 @@ function finish(){
 }
 
 /* Ereignisse */
+$('lenSw').addEventListener('click',function(){store.len=store.len==='lang'?'kurz':'lang';save();render();});
 $('week').addEventListener('click',function(e){
   var b=e.target.closest('[data-i]');if(!b)return;
   sel=+b.dataset.i;pick=null;render();
 });
 $('day').addEventListener('click',function(e){
   var g=e.target.closest('.seg button');
-  if(g){if(g.dataset.laenge){store.len=g.dataset.laenge;save();}else pick=g.dataset.variante;render();return;}
+  if(g){pick=g.dataset.variante;render();return;}
   var s=e.target.closest('[data-start]'),o=e.target.closest('[data-one]');
   if(s){
     var k=s.dataset.start;
