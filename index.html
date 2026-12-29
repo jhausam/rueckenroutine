@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rückenplan</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F7F69">
+<meta name="apple-mobile-web-app-title" content="Rückenplan">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  /* Layout: Wochenleiste oben, Tageskarte darunter, Player als Vollbild mit animierter Strichfigur. */
+  --bg:#EDF2F0;--surface:#FFFFFF;--ink:#13201C;--muted:#566863;--line:#D3DEDA;
+  --accent:#0F7F69;--accent-ink:#FFFFFF;--soft:#DCEEE8;
+  --fig:#13201C;--fig-far:#8DA39C;--prop:#C3D2CD;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Figtree",ui-sans-serif,system-ui,sans-serif;
+  --mono:"DM Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1614;--surface:#16211F;--ink:#E6EFEC;--muted:#92A8A1;--line:#2A3B37;
+    --accent:#4FCBA9;--accent-ink:#06211A;--soft:#1D3530;
+    --fig:#E6EFEC;--fig-far:#6D8982;--prop:#2B433D;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1614;--surface:#16211F;--ink:#E6EFEC;--muted:#92A8A1;--line:#2A3B37;
+  --accent:#4FCBA9;--accent-ink:#06211A;--soft:#1D3530;
+  --fig:#E6EFEC;--fig-far:#6D8982;--prop:#2B433D;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
+.eyebrow{margin:0;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{margin:2px 0 4px;font-family:var(--display);font-weight:800;font-size:36px;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rrow{align-items:center}
+.rbtns{display:flex;gap:4px;flex:none}
+@media (max-width:430px){header h1{font-size:30px}}
+.rbtn{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 8px;min-height:44px;min-width:44px;font-size:13px;font-weight:700}
+.rbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.rmsg:empty{display:none}
+.stat{margin:0;color:var(--muted);font-size:15px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 9px;min-height:78px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.day .dn{font-size:12px;color:var(--muted);font-weight:600}
+.day .dd{font-family:var(--display);font-weight:800;font-size:20px;line-height:1.1}
+.day .tag{font-size:11px;font-weight:700;min-width:18px;text-align:center;border-radius:6px;padding:1px 4px;background:var(--soft);color:var(--ink)}
+.day .tag.none{background:transparent}
+.day .dots{display:flex;gap:4px;height:7px}
+.dot{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--muted)}
+.dot.on{background:var(--accent);border-color:var(--accent)}
+.day[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.day[aria-pressed="true"] .dn{color:var(--bg);opacity:.75}
+.day[aria-pressed="true"] .tag{background:var(--bg);color:var(--ink)}
+.day[aria-pressed="true"] .dot{border-color:var(--bg)}
+.day[aria-pressed="true"] .dot.on{background:var(--bg)}
+.day[aria-current="date"] .dd{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+h2.dh{margin:6px 0 0;font-family:var(--display);font-weight:800;font-size:22px;text-wrap:balance}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card-h{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.card h3{margin:0;font-family:var(--display);font-weight:800;font-size:20px}
+.sub{margin:2px 0 0;color:var(--muted);font-size:14px}
+.badge{display:inline-block;background:var(--soft);color:var(--ink);border-radius:6px;padding:0 6px;font-weight:700;font-size:12px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:12px 18px;min-height:48px;font-weight:700;white-space:nowrap}
+.btn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px;font-weight:600}
+.ex{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.ex li{border-bottom:1px solid var(--line)}
+.ex li:last-child{border-bottom:0}
+.row{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;background:transparent;border:0;padding:11px 2px;text-align:left;min-height:44px}
+.row .meta{color:var(--muted);font-size:14px;text-align:right;max-width:55%}
+.hint{margin:0;color:var(--muted);font-size:13px}
+details.card summary{font-weight:700;cursor:pointer;min-height:24px}
+.card ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+details.card ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+
+/* Player */
+.player{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;padding:12px 16px 16px}
+.p-inner{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:12px}
+.p-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.p-count{font-size:14px;color:var(--muted);font-weight:600;text-align:center}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar.thin{height:4px}
+.bar span{display:block;height:100%;width:0;background:var(--accent);border-radius:99px}
+.p-run{display:flex;flex-direction:column;gap:10px}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px}
+#fig{display:block;width:100%;height:auto;max-height:36vh}
+.floor{stroke:var(--prop);stroke-width:3;stroke-linecap:round}
+.limb{fill:none;stroke:var(--fig);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.far{stroke:var(--fig-far)}
+.front .far{stroke:var(--fig)}
+.torso{fill:none;stroke:var(--fig);stroke-width:10;stroke-linecap:round}
+#head{fill:var(--fig)}
+.pl{fill:none;stroke:var(--prop);stroke-width:5;stroke-linecap:round}
+.bandline{stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+.weight{fill:var(--accent)}
+.side #bars{display:none}
+.p-text h2{margin:0;font-family:var(--display);font-weight:800;font-size:28px;line-height:1.1;text-wrap:balance}
+.p-sub{margin:2px 0 0;color:var(--accent);font-weight:700;min-height:1.4em}
+.time{font-family:var(--mono);font-weight:500;font-size:clamp(56px,17vw,84px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.target{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(20px,6vw,26px);line-height:1.15;text-wrap:balance;min-height:1.15em}
+.cue{margin:0;max-width:65ch}
+.next{margin:0;color:var(--muted);font-size:14px}
+.controls .btn{padding-left:6px;padding-right:6px;min-width:0}
+.controls{position:sticky;bottom:-16px;background:var(--bg);padding-bottom:16px;margin-bottom:-16px;margin-top:auto;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;padding-top:8px}
+.p-done{display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin-top:12px}
+.p-done h2{margin:0;font-family:var(--display);font-weight:800;font-size:36px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <div class="hrow">
+      <div>
+        <p class="eyebrow" id="weekLabel"></p>
+        <h1>Rückenplan</h1>
+      </div>
+      <div class="rbtns" role="group" aria-label="Radio Isla Negra">
+        <button type="button" class="rbtn" data-radio="slowbeat" aria-pressed="false">Slow</button>
+        <button type="button" class="rbtn" data-radio="rin" aria-pressed="false">RIN</button>
+        <button type="button" class="rbtn" data-radio="upbeat" aria-pressed="false">Up</button>
+      </div>
+    </div>
+    <p class="stat" id="weekStat"></p>
+    <p class="stat rmsg" aria-live="polite"></p>
+  </header>
+  <nav class="week" id="week" aria-label="Wochentage"></nav>
+  <main id="day" style="display:flex;flex-direction:column;gap:12px"></main>
+</div>
+
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Geführte Einheit" hidden>
+  <div class="p-inner">
+    <div class="p-top">
+      <button class="ghost" id="pClose" type="button">Beenden</button>
+      <span class="p-count" id="pCount"></span>
+      <button class="ghost" id="pSound" type="button" aria-pressed="true">Ton an</button>
+    </div>
+    <div class="hrow rrow">
+      <span class="stat rmsg"></span>
+      <div class="rbtns" role="group" aria-label="Radio Isla Negra">
+        <button type="button" class="rbtn" data-radio="slowbeat" aria-pressed="false">Slow</button>
+        <button type="button" class="rbtn" data-radio="rin" aria-pressed="false">RIN</button>
+        <button type="button" class="rbtn" data-radio="upbeat" aria-pressed="false">Up</button>
+      </div>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pBar"></span></div>
+    <div class="p-run" id="pRun">
+      <div class="stage" id="stage">
+        <svg id="fig" class="side" viewBox="0 -30 360 260" role="img" aria-label="Animierte Strichfigur zeigt die Übung">
+          <line id="floor" class="floor" x1="16" y1="198" x2="344" y2="198"/>
+          <g id="props"></g>
+          <polyline id="legF" class="limb far" points=""/>
+          <polyline id="armF" class="limb far" points=""/>
+          <path id="bars" class="limb" d=""/>
+          <path id="torso" class="torso" d=""/>
+          <polyline id="legN" class="limb" points=""/>
+          <polyline id="armN" class="limb" points=""/>
+          <line id="band" class="bandline" x1="0" y1="0" x2="0" y2="0"/>
+          <circle id="weight" class="weight" r="7" cx="0" cy="0"/>
+          <circle id="head" r="10" cx="0" cy="0"/>
+        </svg>
+      </div>
+      <div class="p-text" aria-live="polite">
+        <h2 id="pName"></h2>
+        <p class="p-sub" id="pSub"></p>
+      </div>
+      <div class="time" id="pTime">0:00</div>
+      <div class="bar thin" aria-hidden="true"><span id="pStep"></span></div>
+      <p class="target" id="pTarget"></p>
+      <p class="cue" id="pCue"></p>
+      <p class="next" id="pNext"></p>
+      <p class="next" id="pWake"></p>
+    </div>
+    <div class="p-done" id="pDone" hidden>
+      <h2>Geschafft</h2>
+      <p id="pDoneText"></p>
+      <button class="btn" id="pDoneBtn" type="button">Zur Übersicht</button>
+    </div>
+    <div class="controls" id="pControls">
+      <button class="btn alt" id="pPrev" type="button">Zurück</button>
+      <button class="btn" id="pPlay" type="button">Pause</button>
+      <button class="btn alt" id="pSkip" type="button">Überspringen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+// ==== PURE-START
+var L={torso:80,thigh:42,shin:40,uarm:28,farm:26};
+var D={hip:[180,114],torso:90,bend:0,head:90,hd:14,tN:-90,sN:-90,tF:-90,sF:-90,uN:-90,fN:-90,uF:-90,fF:-90,sw:0,hw:0};
+function P(o){return Object.assign({},D,o);}
+function X(base,o){return P(Object.assign({},base,o));}
+var STAND={hip:[180,114],sw:16,hw:9,tN:-80,sN:-95,tF:-100,sF:-85};
+function FRONT(o){return P(Object.assign({},STAND,o));}
+var QB={hip:[130,148],torso:4.3,tN:-90,sN:180,tF:-88,sF:178,uN:-90,fN:-90,uF:-92,fF:-90,head:10};
+var LY={hip:[180,140],sw:14,hw:8,tN:-92,sN:-92,tF:-88,sF:-88};
+var OB={hip:[130,140],torso:0,head:0,tN:100,sN:190,tF:96,sF:186,uF:90,fF:90};
+var rad=function(d){return d*Math.PI/180;};
+function pt(o,a,l){return [o[0]+l*Math.cos(rad(a)),o[1]-l*Math.sin(rad(a))];}
+var ANG=['torso','head','tN','sN','tF','sF','uN','fN','uF','fF'];
+var NUM=['bend','hd','sw','hw'];
+function lerpAng(a,b,t){var d=((b-a+540)%360+360)%360-180;return a+d*t;}
+function mix(p,q,t){
+  var r={};
+  ANG.forEach(function(k){r[k]=lerpAng(p[k],q[k],t);});
+  NUM.forEach(function(k){r[k]=p[k]+(q[k]-p[k])*t;});
+  r.hip=[p.hip[0]+(q.hip[0]-p.hip[0])*t,p.hip[1]+(q.hip[1]-p.hip[1])*t];
+  return r;
+}
+function joints(p){
+  var hip=p.hip,neck=pt(hip,p.torso,L.torso),head=pt(neck,p.head,p.hd);
+  var hN=[hip[0]+p.hw,hip[1]],hF=[hip[0]-p.hw,hip[1]];
+  var kN=pt(hN,p.tN,L.thigh),fN=pt(kN,p.sN,L.shin);
+  var kF=pt(hF,p.tF,L.thigh),fF=pt(kF,p.sF,L.shin);
+  var sN=[neck[0]+p.sw,neck[1]],sF=[neck[0]-p.sw,neck[1]];
+  var eN=pt(sN,p.uN,L.uarm),wN=pt(eN,p.fN,L.farm);
+  var eF=pt(sF,p.uF,L.uarm),wF=pt(eF,p.fF,L.farm);
+  var th=rad(p.torso),n=[-Math.sin(th),Math.cos(th)];
+  var off=[n[0]*p.bend,-n[1]*p.bend];
+  var mid=[(hip[0]+neck[0])/2,(hip[1]+neck[1])/2];
+  var ctrl=[mid[0]+2*off[0],mid[1]+2*off[1]];
+  return {hip:hip,neck:neck,head:head,hN:hN,hF:hF,kN:kN,fN:fN,kF:kF,fF:fF,sN:sN,sF:sF,eN:eN,wN:wN,eF:eF,wF:wF,ctrl:ctrl};
+}
+function ease(f){if(f<0.12)return 0;if(f>0.88)return 1;var x=(f-0.12)/0.76;return x*x*(3-2*x);}
+function poseAt(a,t){
+  var n=a.poses.length,ph=((t/a.period)%1)*n,k=Math.floor(ph)%n,f=ph-Math.floor(ph);
+  return mix(a.poses[k],a.poses[(k+1)%n],ease(f));
+}
+
+var SUPINE={hip:[230,187],torso:178,head:180,tN:58,sN:-60,tF:53,sF:-65,uN:-10,fN:0,uF:-5,fF:0};
+var ANIMS={
+  breath:{view:'side',period:5,poses:[
+    X(SUPINE,{bend:0}),
+    X(SUPINE,{bend:-6,hip:[230,186]})]},
+  cobra:{view:'side',period:4.4,poses:[
+    P({hip:[150,186],torso:0,head:8,tN:180,sN:180,tF:178,sF:178,uN:140,fN:-75,uF:135,fF:-70}),
+    P({hip:[150,186],torso:38,bend:-7,head:28,tN:180,sN:180,tF:178,sF:178,uN:-92,fN:-92,uF:-88,fF:-90})]},
+  catcow:{view:'side',period:4.4,poses:[
+    X(QB,{bend:16,head:-55}),
+    X(QB,{bend:-12,head:35})]},
+  openbook:{view:'side',period:7,floor:false,props:'<rect x="40" y="-10" width="280" height="226" rx="14" fill="var(--prop)" opacity=".45"/>',poses:[
+    X(OB,{uN:90,fN:90}),
+    X(OB,{uN:60,fN:-120,head:20}),
+    X(OB,{uN:-90,fN:-90,head:-25}),
+    X(OB,{uN:60,fN:-120,head:20})]},
+  thread:{view:'side',period:5,poses:[
+    X(QB,{head:20}),
+    X(QB,{torso:-6,head:-30,uN:-40,fN:-15,uF:-100,fF:-20})]},
+  roller:{view:'side',period:4.6,props:'<circle cx="205" cy="186" r="11" fill="var(--prop)"/>',poses:[
+    P({hip:[250,184],torso:176,head:190,tN:55,sN:-55,tF:50,sF:-60,uN:80,fN:195,uF:75,fF:200}),
+    P({hip:[250,184],torso:182,bend:-14,head:185,tN:55,sN:-55,tF:50,sF:-60,uN:80,fN:195,uF:75,fF:200})]},
+  glutebridge:{view:'side',period:4.2,poses:[
+    P({hip:[230,186],torso:180,head:185,tN:55,sN:-80,tF:50,sF:-85,uN:-10,fN:0,uF:-5,fF:0}),
+    P({hip:[225,168],torso:196,head:195,tN:15,sN:-85,tF:12,sF:-88,uN:-10,fN:0,uF:-5,fF:0})]},
+  deadbug:{view:'side',period:5,poses:[
+    P({hip:[230,186],torso:180,head:180,tN:90,sN:0,tF:88,sF:2,uN:90,fN:90,uF:92,fF:92}),
+    P({hip:[230,186],torso:180,head:180,tN:90,sN:0,tF:5,sF:5,uN:170,fN:170,uF:92,fF:92})]},
+  hipflexor:{view:'side',period:5,props:'<rect x="112" y="194" width="56" height="6" rx="3" fill="var(--prop)"/>',poses:[
+    P({hip:[160,160],torso:90,head:90,tN:5,sN:-90,tF:-60,sF:180,uN:-85,fN:-85,uF:-80,fF:-85}),
+    P({hip:[176,160],torso:92,head:92,tN:5,sN:-90,tF:-50,sF:180,uN:90,fN:90,uF:92,fF:92})]},
+  chin:{view:'side',period:3.6,props:'<path class="pl" d="M126 163H182M126 163V100M132 163V196M176 163V196"/>',poses:[
+    P({hip:[150,156],torso:90,head:62,hd:18,tN:0,sN:-90,tF:-3,sF:-92,uN:-80,fN:-55,uF:-85,fF:-60}),
+    P({hip:[150,156],torso:90,head:100,hd:14,tN:0,sN:-90,tF:-3,sF:-92,uN:-80,fN:-55,uF:-85,fF:-60})]},
+  clamshell:{view:'side',period:4,poses:[
+    P({hip:[215,186],torso:180,head:180,tN:0,sN:180,tF:0,sF:180,uN:-10,fN:0,uF:-5,fF:0}),
+    P({hip:[215,186],torso:180,head:180,tN:0,sN:180,tF:35,sF:215,uN:-10,fN:0,uF:-5,fF:0})]},
+  birddog:{view:'side',period:4.6,poses:[
+    X(QB,{head:10}),
+    X(QB,{head:10,uN:5,fN:5,tF:175,sF:175})]},
+  pullapart:{view:'front',period:3.6,band:['wN','wF'],poses:[
+    FRONT({uN:-60,fN:175,uF:-120,fF:5}),
+    FRONT({uN:0,fN:0,uF:180,fF:180})]},
+  seatedrow:{view:'side',period:3.8,band:['wN','fN'],poses:[
+    P({hip:[170,186],torso:90,head:90,tN:0,sN:0,tF:-2,sF:-2,uN:0,fN:0,uF:3,fF:3}),
+    P({hip:[170,186],torso:92,head:90,tN:0,sN:0,tF:-2,sF:-2,uN:190,fN:5,uF:193,fF:5})]},
+  facepull:{view:'front',period:3.8,poses:[
+    FRONT({uN:-60,fN:175,uF:-120,fF:5}),
+    FRONT({uN:0,fN:90,uF:180,fF:90})]},
+  ytw:{view:'front',period:8,floor:false,props:'<rect x="100" y="0" width="160" height="226" rx="12" fill="var(--prop)" opacity=".55"/>',poses:[
+    X(LY,{uN:60,fN:60,uF:120,fF:120}),
+    X(LY,{uN:0,fN:0,uF:180,fF:180}),
+    X(LY,{uN:-30,fN:70,uF:210,fF:110}),
+    X(LY,{uN:0,fN:0,uF:180,fF:180})]},
+  row:{view:'side',period:3.8,weight:'wN',props:'<path class="pl" d="M205 136H252M210 136V196M247 136V196"/>',poses:[
+    P({hip:[150,114],torso:25,head:25,tN:-100,sN:-100,tF:-75,sF:-95,uN:-100,fN:-95,uF:-80,fF:-90}),
+    P({hip:[150,114],torso:25,head:25,tN:-100,sN:-100,tF:-75,sF:-95,uN:195,fN:-80,uF:-80,fF:-90})]},
+  sitsquat:{view:'side',period:4.4,props:'<path class="pl" d="M104 153H160M106 153V196M156 153V196M104 153V112"/>',poses:[
+    P({hip:[188,114],torso:90,head:90,tN:-90,sN:-90,tF:-92,sF:-92,uN:0,fN:0,uF:5,fF:5}),
+    P({hip:[150,148],torso:65,head:60,tN:-10,sN:-95,tF:-12,sF:-97,uN:10,fN:10,uF:15,fF:15})]},
+  sideplank:{view:'side',period:5,poses:[
+    P({hip:[200,188],torso:14.5,head:14,tN:185.6,sN:185.6,tF:186.5,sF:186.5,uN:-90,fN:0,uF:90,fF:90}),
+    P({hip:[200,178],torso:7.2,head:8,tN:192.7,sN:192.7,tF:193.5,sF:193.5,uN:-90,fN:0,uF:90,fF:90})]},
+  rest:{view:'front',period:5,poses:[
+    FRONT({uN:-85,fN:-88,uF:-95,fF:-92}),
+    FRONT({uN:-80,fN:-84,uF:-100,fF:-96})]}
+};
+
+var EX={
+  breath:{name:'Zwerchfellatmung',anim:'breath',cue:'Rückenlage, Knie angestellt, eine Hand auf dem Bauch, eine auf den unteren Rippen. Durch die Nase einatmen, sodass sich Bauch und Rippen weiten, langsam durch den Mund ausatmen. Etwa 6 Atemzüge.'},
+  catcow:{name:'Katze und Kuh',anim:'catcow',cue:'Vierfüßlerstand. Im Wechsel den Rücken rund machen (Kinn zur Brust) und das Brustbein nach vorn und oben schieben. Langsam, mit dem Atem, nicht bis ans Bewegungsende.'},
+  cobra:{name:'Kobra',anim:'cobra',cue:'Bauchlage, Hände unter den Schultern. Oberkörper hochdrücken, das Becken bleibt am Boden. Oben kurz halten und ausatmen, langsam ab. Zieht es ins Bein: abbrechen.'},
+  roller:{name:'Faszienrolle, Brustwirbel',anim:'roller',cue:'Rolle quer unter den oberen Rücken (Höhe der Schulterblätter), Hände hinter dem Kopf, Kopf stützen. Sanft über die Rolle nach hinten strecken, dann die Position wechseln. Nicht auf Höhe des unteren Rückens.'},
+  openbook:{name:'Open Book',anim:'openbook',cue:'Seitenlage, Knie angewinkelt und übereinander, Arme vorn gestreckt. Den oberen Arm wie ein Buch aufklappen, der Blick folgt der Hand, die Knie bleiben unten. Oben ausatmen, dann zurück.'},
+  glutebridge:{name:'Beckenheben',anim:'glutebridge',cue:'Rückenlage, Füße hüftbreit aufgestellt. Gesäß anheben, bis Knie, Hüfte und Schultern eine Linie bilden, oben 2 Sekunden halten, langsam ablassen. Kein Hohlkreuz. Zieht es ins Bein: abbrechen.'},
+  deadbug:{name:'Dead Bug',anim:'deadbug',cue:'Rückenlage, Arme zur Decke, Knie über der Hüfte angewinkelt. Einen Arm und das gegenüberliegende Bein langsam ablegen, der untere Rücken bleibt am Boden. Zurück und die Seite wechseln.'},
+  hipflexor:{name:'Hüftbeuger-Dehnung',anim:'hipflexor',cue:'Halb kniend (Matte unter dem Knie), vorderer Fuß flach. Becken nach vorn schieben, Oberkörper aufrecht, bis es vorn an der Hüfte des hinteren Beins zieht. Kein Hohlkreuz.'},
+  chin:{name:'Chin Tucks',anim:'chin',cue:'Aufrecht sitzen. Das Kinn waagerecht nach hinten schieben (Doppelkinn), 3 Sekunden halten, lösen. Der Blick bleibt geradeaus.'},
+  thread:{name:'Thread the Needle',anim:'thread',cue:'Vierfüßlerstand. Einen Arm unter dem Körper durchfädeln, Schulter und Ohr Richtung Boden sinken lassen, der Blick folgt der Hand. Dann den Arm wieder aufrichten.'},
+  clamshell:{name:'Clamshell',anim:'clamshell',cue:'Seitenlage, Knie angewinkelt, Füße zusammen. Das obere Knie öffnen wie eine Muschel, ohne dass das Becken nach hinten kippt, langsam schließen.'},
+  birddog:{name:'Bird Dog',anim:'birddog',cue:'Vierfüßlerstand. Einen Arm und das gegenüberliegende Bein waagerecht strecken, Becken ruhig halten, 5 Sekunden halten, zurück. Kein Hohlkreuz.'},
+  pullapart:{name:'Band Pull-Aparts',anim:'pullapart',cue:'Leichtes Theraband mit gestreckten Armen vor der Brust halten. Schulterblätter zusammenziehen und das Band auseinanderziehen, langsam zurück.'},
+  seatedrow:{name:'Sitzendes Rudern mit Band',anim:'seatedrow',cue:'Langsitz, Theraband um die Füße, Rücken aufrecht. Ellbogen zurückziehen, Schulterblätter zusammen, langsam nachlassen.'},
+  row:{name:'Einarmrudern',anim:'row',cue:'Eine Hand stützt sich auf einem Stuhl, Rücken gerade, in der anderen Hand beide 3-kg-Gewichte in einer Tasche (oder starkes Band). Ellbogen nah am Körper zur Hüfte ziehen, Schulterblatt zurück, 3 Sekunden ablassen. Die letzten Wiederholungen sollen schwer sein.'},
+  facepull:{name:'Face Pulls',anim:'facepull',cue:'Theraband mit Knoten in der geschlossenen Tür (Brusthöhe). Die Hände zum Gesicht ziehen, Ellbogen hoch und weit, Hände auseinander. Die letzten Wiederholungen sollen schwer sein.'},
+  ytw:{name:'Y und W',anim:'ytw',cue:'Bauchlage, Stirn auf der Matte, Daumen zeigen nach oben. Die Arme im Wechsel als Y und W anheben, je 3 Sekunden halten, ablegen.'},
+  sitsquat:{name:'Kniebeuge zum Stuhl',anim:'sitsquat',cue:'Füße hüftbreit vor dem Stuhl. Gesäß nach hinten schieben und kontrolliert hinsetzen, kurz berühren, wieder aufstehen. Rücken gerade, Knie über den Füßen. Optional 6 kg vor der Brust.'},
+  sideplank:{name:'Seitstütz',anim:'sideplank',cue:'Seitlich auf dem Unterarm, Ellbogen unter der Schulter, Beine gestreckt. Becken anheben, der Körper bildet eine Linie, ruhig atmen. Beginne mit der Seite, die sich schwächer anfühlt. Zu schwer: Knie auf der Matte lassen.'},
+  rest:{name:'Pause',anim:'rest',cue:'Position wechseln, Band oder Gewicht bereitlegen.'}
+};
+
+function I(ex,o){return Object.assign({ex:ex,work:60,est:60,rest:0,sets:1,sides:null,reps:null},o||{});}
+var ARM=['linker Arm','rechter Arm'];
+var LIE=['Seitenlage links','Seitenlage rechts'];
+var CORE_A=[I('breath',{work:60}),I('catcow',{reps:'6 bis 8 langsame Wiederholungen',est:60}),I('cobra',{reps:'10 Wiederholungen, oben kurz halten',est:90}),I('roller',{work:90})];
+var CORE_B=[I('hipflexor',{work:40,sides:['linkes Knie am Boden','rechtes Knie am Boden']}),I('chin',{reps:'8 Wiederholungen, je 3 s halten',est:60})];
+var PLANS={
+  rA:{title:'Morgenroutine',sub:'Variante A',items:CORE_A.concat([
+    I('openbook',{reps:'8 Wiederholungen',est:60,sides:LIE}),
+    I('glutebridge',{reps:'2 × 10, oben 2 s halten',est:120}),
+    I('deadbug',{reps:'6 je Seite, im Wechsel',est:120}),
+    I('pullapart',{reps:'15 Wiederholungen',est:60})],CORE_B)},
+  rB:{title:'Morgenroutine',sub:'Variante B',items:CORE_A.concat([
+    I('thread',{reps:'6 Wiederholungen',est:60,sides:ARM}),
+    I('clamshell',{reps:'10 Wiederholungen',est:60,sides:LIE}),
+    I('birddog',{reps:'5 je Seite, je 5 s halten',est:120}),
+    I('seatedrow',{reps:'15 Wiederholungen',est:60})],CORE_B)},
+  kraft:{title:'Krafttraining',sub:'Rücken, Beine, Rumpf',items:[
+    I('row',{reps:'10 bis 15 Wiederholungen',est:50,sets:3,sides:ARM}),
+    I('facepull',{reps:'12 bis 15 Wiederholungen',est:40,sets:3}),
+    I('ytw',{reps:'8 Wiederholungen, je 3 s halten',est:60,sets:2}),
+    I('sitsquat',{reps:'10 Wiederholungen',est:45,sets:3}),
+    I('sideplank',{work:25,sets:3,sides:['linke Seite','rechte Seite']})]}
+};
+
+var PAUSE=5;
+function expand(items){
+  var work=[],out=[];
+  items.forEach(function(it){
+    var sides=it.sides||[null],sets=it.sets||1;
+    for(var s=1;s<=sets;s++){
+      sides.forEach(function(side){
+        work.push({type:'work',ex:it.ex,sec:it.reps?it.est:it.work,target:it.reps||null,side:side,set:sets>1?s:null,sets:sets});
+      });
+    }
+  });
+  work.forEach(function(w,i){
+    out.push(w);
+    var n=work[i+1];
+    if(n)out.push({type:'rest',ex:'rest',sec:PAUSE,nextEx:n.ex,nextSide:n.side,target:n.target});
+  });
+  return out;
+}
+function fmt(sec){
+  if(sec<60)return sec+' s';
+  var m=sec/60;
+  return (Number.isInteger(m)?String(m):String(m).replace('.',','))+' Min';
+}
+function describe(it){
+  var base=it.reps||fmt(it.work),suf=it.sides?' je Seite':'';
+  if(it.sets>1)return it.sets+' Sätze · '+base+suf;
+  return base+suf;
+}
+function totalSec(items){return expand(items).reduce(function(a,s){return a+s.sec;},0);}
+function isoWeek(d){
+  var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  var day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
+  var y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+  return Math.ceil(((t-y0)/86400000+1)/7);
+}
+// ==== PURE-END
+
+var $=function(id){return document.getElementById(id);};
+var reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/* Speicher */
+var KEY='ruecken-plan-v1';
+var store={done:{},sound:true,radio:'off'};
+try{var s0=JSON.parse(localStorage.getItem(KEY)||'null');if(s0&&s0.done){store.done=s0.done;store.sound=s0.sound!==false;store.radio=s0.radio||'off';}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+
+/* Woche */
+var DN=['Mo','Di','Mi','Do','Fr','Sa','So'];
+var DL=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+var MN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+var now=new Date();
+var idxToday=(now.getDay()+6)%7;
+var monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-idxToday);
+var days=[];
+for(var di=0;di<7;di++)days.push(new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+di));
+var sel=idxToday;
+function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function isStrength(i){return i===1||i===4;}
+function routineKey(i){return i%2===0?'rA':'rB';}
+function isDone(i,part){var r=store.done[dkey(days[i])];return !!(r&&r[part]);}
+
+function planCard(key,done){
+  var plan=PLANS[key];
+  var rows=plan.items.map(function(it,ix){
+    return '<li><button type="button" class="row" data-one="'+key+':'+ix+'"><span>'+EX[it.ex].name+'</span><span class="meta">'+describe(it)+'</span></button></li>';
+  }).join('');
+  return '<section class="card"><div class="card-h"><div><h3>'+plan.title+'</h3><p class="sub">'+plan.sub+' · ca. '+Math.round(totalSec(plan.items)/60)+' Min'+(done?' · <span class="badge">Erledigt</span>':'')+'</p></div><button type="button" class="btn" data-start="'+key+'">Starten</button></div><ul class="ex">'+rows+'</ul></section>';
+}
+
+function render(){
+  $('weekLabel').textContent='Woche '+isoWeek(monday)+' · '+MN[monday.getMonth()]+' '+monday.getFullYear();
+  var cr=0,ck=0;for(var k=0;k<7;k++){if(isDone(k,'r'))cr++;if(isDone(k,'k'))ck++;}
+  $('weekStat').textContent='Diese Woche: Routine '+cr+' von 7 Tagen, Kraft '+ck+' von 2';
+  $('week').innerHTML=days.map(function(d,i){
+    var st=isStrength(i);
+    return '<button type="button" class="day" data-i="'+i+'" aria-pressed="'+(sel===i)+'"'+(i===idxToday?' aria-current="date"':'')+' aria-label="'+DL[i]+', '+d.getDate()+'. '+MN[d.getMonth()]+(st?', Krafttag':'')+'">'+
+      '<span class="dn">'+DN[i]+'</span><span class="dd">'+d.getDate()+'</span>'+
+      '<span class="tag'+(st?'':' none')+'">'+(st?'Kraft':'&nbsp;')+'</span>'+
+      '<span class="dots"><span class="dot'+(isDone(i,'r')?' on':'')+'"></span>'+(st?'<span class="dot'+(isDone(i,'k')?' on':'')+'"></span>':'')+'</span></button>';
+  }).join('');
+  var d=days[sel];
+  var h='<h2 class="dh">'+(sel===idxToday?'Heute · ':'')+DL[sel]+', '+d.getDate()+'. '+MN[d.getMonth()]+'</h2>';
+  h+=planCard(routineKey(sel),isDone(sel,'r'));
+  if(isStrength(sel))h+=planCard('kraft',isDone(sel,'k'));
+  else h+='<p class="hint">Kein Krafttag. Krafttage sind Dienstag und Freitag.</p>';
+  h+='<p class="hint">Tippe eine Übung an, um nur sie zu starten.</p>';
+  h+='<section class="card"><h3>Sitzpausen</h3><ul class="plain">'+
+    '<li>Alle 30 bis 45 Minuten für 1 bis 2 Minuten aufstehen.</li>'+
+    '<li>Schulterblätter 10 Sekunden zurück und nach unten ziehen, 5-mal.</li>'+
+    '<li>Täglich 20 bis 30 Minuten gehen.</li>'+
+    '</ul></section>';
+  h+='<details class="card"><summary>Material und Hinweise</summary><ul>'+
+    '<li>Material: Matte, Theraband (leicht und mittel), Faszienrolle, zwei Gewichte à 3 kg (zusammen in einer Tasche für das Rudern), Stuhl, Tür (Knoten im Band für Face Pulls).</li>'+
+    '<li>Kein Ton? Lautstärke prüfen und mit "Ton aus" und wieder "Ton an" im Player einen Testton auslösen. Bei Android vibriert das Handy zusätzlich.</li>'+
+    '<li>Duoball (optional): 30 bis 60 Sekunden neben der Wirbelsäule unter den Schulterblättern, nie direkt auf der Wirbelsäule.</li>'+
+    '<li>Kobra und Beckenheben: Wird das Ziehen ins Bein stärker oder kommt Taubheit dazu, abbrechen und ärztlich klären lassen.</li>'+
+    '<li>Brustschmerz, Atemnot oder Ausstrahlung in Arm oder Kiefer: sofort ärztlich abklären.</li>'+
+    '</ul></details>';
+  $('day').innerHTML=h;
+}
+
+/* Figur */
+var el={legF:$('legF'),armF:$('armF'),legN:$('legN'),armN:$('armN'),torso:$('torso'),head:$('head'),bars:$('bars'),band:$('band'),weight:$('weight'),floor:$('floor'),props:$('props'),fig:$('fig')};
+var curAnim=ANIMS.rest,animT=0;
+function setAnim(id){
+  curAnim=ANIMS[id]||ANIMS.rest;animT=0;
+  el.props.innerHTML=curAnim.props||'';
+  el.fig.setAttribute('class',curAnim.view);
+  el.floor.style.display=curAnim.floor===false?'none':'';
+  el.band.style.display=curAnim.band?'':'none';
+  el.weight.style.display=curAnim.weight?'':'none';
+}
+function f1(n){return n.toFixed(1);}
+function pts(a){return a.map(function(q){return f1(q[0])+','+f1(q[1]);}).join(' ');}
+function draw(){
+  var j=joints(poseAt(curAnim,animT));
+  el.legF.setAttribute('points',pts([j.hF,j.kF,j.fF]));
+  el.armF.setAttribute('points',pts([j.sF,j.eF,j.wF]));
+  el.legN.setAttribute('points',pts([j.hN,j.kN,j.fN]));
+  el.armN.setAttribute('points',pts([j.sN,j.eN,j.wN]));
+  el.torso.setAttribute('d','M'+f1(j.hip[0])+' '+f1(j.hip[1])+'Q'+f1(j.ctrl[0])+' '+f1(j.ctrl[1])+' '+f1(j.neck[0])+' '+f1(j.neck[1]));
+  el.head.setAttribute('cx',f1(j.head[0]));el.head.setAttribute('cy',f1(j.head[1]));
+  if(curAnim.view==='front')el.bars.setAttribute('d','M'+f1(j.sF[0])+' '+f1(j.sF[1])+'L'+f1(j.sN[0])+' '+f1(j.sN[1])+'M'+f1(j.hF[0])+' '+f1(j.hF[1])+'L'+f1(j.hN[0])+' '+f1(j.hN[1]));
+  if(curAnim.band){var a=j[curAnim.band[0]],b=j[curAnim.band[1]];el.band.setAttribute('x1',f1(a[0]));el.band.setAttribute('y1',f1(a[1]));el.band.setAttribute('x2',f1(b[0]));el.band.setAttribute('y2',f1(b[1]));}
+  if(curAnim.weight){var w=j[curAnim.weight];el.weight.setAttribute('cx',f1(w[0]));el.weight.setAttribute('cy',f1(w[1]));}
+}
+
+/* Player */
+var PL=null,timer=0,raf=0,lastFrame=0,wake=null;
+/* Ton: kurze WAV-Dateien über Audio-Elemente. Sie laufen auf dem Handy zuverlässiger als Web Audio
+   und werden vom Stummschalter nicht gedämpft. Entsperrt wird beim Tippen auf Starten. */
+function makeWav(freq,dur){
+  var sr=22050,n=Math.floor(sr*dur),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  function str(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
+  str(0,'RIFF');v.setUint32(4,36+n*2,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,n*2,true);
+  for(var i=0;i<n;i++){
+    var t=i/sr,env=Math.min(1,t/0.01)*Math.min(1,(dur-t)/0.06);
+    v.setInt16(44+i*2,Math.round(Math.sin(2*Math.PI*freq*t)*env*0.6*32767),true);
+  }
+  var bytes=new Uint8Array(buf),bin='';
+  for(var j=0;j<bytes.length;j+=4096)bin+=String.fromCharCode.apply(null,bytes.subarray(j,j+4096));
+  return 'data:audio/wav;base64,'+btoa(bin);
+}
+var snd=null;
+function unlockSound(){
+  try{
+    if(!snd)snd={tick:new Audio(makeWav(880,0.12)),go:new Audio(makeWav(1320,0.28))};
+    try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+    Object.keys(snd).forEach(function(k){
+      var a=snd[k];a.muted=true;
+      var p=a.play();
+      var back=function(){a.pause();a.currentTime=0;a.muted=false;};
+      if(p&&p.then)p.then(back).catch(function(){a.muted=false;});else back();
+    });
+  }catch(e){}
+}
+function beep(freq){
+  if(store.sound&&snd){
+    try{
+      var a=freq>1000?snd.go:snd.tick;
+      a.currentTime=0;
+      var p=a.play();if(p&&p.catch)p.catch(function(){});
+    }catch(e){}
+  }
+  try{if(store.sound&&navigator.vibrate)navigator.vibrate(freq>1000?150:40);}catch(e){}
+}
+/* Radio Isla Negra: läuft mit dem Training, pausiert mit und endet mit ihm. */
+var STATIONS={slowbeat:['Slowbeat',8010],rin:['RIN',8000],upbeat:['Upbeat',8030]};
+var STREAMS=['basic.aac','diamond.aac'];
+var radio=null;
+function radioMsg(t){document.querySelectorAll('.rmsg').forEach(function(m){m.textContent=t;});}
+function radioUI(){
+  document.querySelectorAll('.rbtn').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.radio===store.radio));});
+  if(!radio)radioMsg(STATIONS[store.radio]?'Radio: '+STATIONS[store.radio][0]+' startet mit dem Training':'');
+}
+function radioStop(){
+  var r=radio;radio=null;
+  if(r){clearTimeout(r.to);try{r.a.pause();r.a.removeAttribute('src');r.a.load();}catch(e){}}
+  radioUI();
+}
+function radioStart(){
+  radioStop();
+  var st=STATIONS[store.radio];if(!st)return;
+  var r={a:new Audio(),n:-1,to:0};radio=r;
+  r.a.volume=0.6;
+  function next(){
+    if(radio!==r)return;
+    clearTimeout(r.to);r.n++;
+    if(r.n>=STREAMS.length){radioStop();radioMsg('Radio: '+st[0]+' ist nicht erreichbar');return;}
+    var n=r.n;
+    r.a.src='https://radioislanegra.org/radio/'+st[1]+'/'+STREAMS[n];
+    radioMsg('Radio: '+st[0]+' lädt …');
+    r.to=setTimeout(function(){if(r.n===n)next();},15000);
+    var p=r.a.play();
+    if(p&&p.catch)p.catch(function(e){
+      if(radio!==r||r.n!==n)return;
+      if(e&&e.name==='NotAllowedError'){radioStop();radioMsg('Radio: bitte den Sender noch einmal antippen');}
+      else if(e&&e.name!=='AbortError')next();
+    });
+  }
+  r.a.addEventListener('playing',function(){if(radio===r){clearTimeout(r.to);radioMsg('Radio: '+st[0]+' läuft');}});
+  next();
+}
+document.querySelectorAll('.rbtn').forEach(function(b){
+  b.addEventListener('click',function(){
+    var k=b.dataset.radio;
+    if(store.radio===k&&radio){store.radio='off';save();radioStop();return;}
+    store.radio=k;save();radioStart();
+  });
+});
+
+/* Display an lassen: Wake Lock, nach Wechsel der App oder des Tabs neu anfordern. */
+var wakeVid=null;
+function wakeStatus(txt){var w=$('pWake');if(w)w.textContent=txt;}
+function startVideoLock(){
+  try{
+    if(!wakeVid){
+      wakeVid=document.createElement('video');
+      wakeVid.setAttribute('playsinline','');wakeVid.setAttribute('aria-hidden','true');
+      wakeVid.muted=true;wakeVid.loop=true;wakeVid.tabIndex=-1;
+      wakeVid.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';
+      wakeVid.src='wake.mp4';document.body.appendChild(wakeVid);
+    }
+    var p=wakeVid.play();if(p&&p.catch)p.catch(function(){});
+  }catch(e){}
+}
+function stopVideoLock(){try{if(wakeVid)wakeVid.pause();}catch(e){}}
+function requestWake(){
+  startVideoLock();
+  try{
+    if(!navigator.wakeLock){wakeStatus('Das Display kann sich abdunkeln (Sperre hier nicht verfügbar).');return;}
+    navigator.wakeLock.request('screen').then(function(l){
+      wake=l;wakeStatus('Das Display bleibt an.');
+      l.addEventListener('release',function(){if(wake===l)wake=null;});
+    }).catch(function(){wakeStatus('Das Display kann sich abdunkeln (Sperre nicht erlaubt).');});
+  }catch(e){wakeStatus('Das Display kann sich abdunkeln (Sperre nicht verfügbar).');}
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'&&PL&&!wake)requestWake();
+});
+function stepName(s){return s.type==='rest'?'Pause':(s.type==='ready'?'Gleich geht es los':EX[s.ex].name);}
+function updateProgress(){
+  var done=0;for(var k=0;k<PL.i;k++)done+=PL.steps[k].sec;
+  done+=PL.steps[PL.i].sec-PL.remaining/1000;
+  $('pBar').style.width=Math.min(100,100*done/PL.total)+'%';
+}
+function updateTime(){
+  var cur=PL.steps[PL.i];
+  var s=Math.max(0,Math.ceil(PL.remaining/1000));
+  $('pTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  $('pStep').style.width=Math.min(100,100*(1-PL.remaining/(cur.sec*1000)))+'%';
+  updateProgress();
+}
+function enterStep(i){
+  PL.i=i;var s=PL.steps[i];
+  PL.remaining=s.sec*1000;PL.last=performance.now();PL.lastBeep=null;
+  setAnim(s.type==='rest'?EX[s.nextEx].anim:EX[s.ex].anim);
+  $('pName').textContent=stepName(s);
+  var sub='';
+  if(s.type==='ready')sub='Erste Übung: '+EX[s.ex].name+(s.side?' ('+s.side+')':'');
+  else if(s.type==='rest')sub='Nächste Übung: '+EX[s.nextEx].name+(s.nextSide?' ('+s.nextSide+')':'');
+  else sub=[s.side,s.set?('Satz '+s.set+' von '+s.sets):null].filter(Boolean).join(' · ');
+  $('pTarget').textContent=s.target?'Ziel: '+s.target:'';
+  $('pSub').textContent=sub;
+  $('pCue').textContent=s.type==='rest'?EX[s.nextEx].cue:(s.type==='ready'?'Position einnehmen. ':'')+EX[s.ex].cue;
+  var n=PL.steps[i+1];
+  $('pNext').textContent=n?'Danach: '+stepName(n)+(n.side?' ('+n.side+')':''):'Danach: fertig';
+  $('pCount').textContent=i===0?'Bereit machen':'Schritt '+i+' von '+(PL.steps.length-1);
+  $('pPlay').textContent=PL.running?'Pause':'Fortsetzen';
+  updateTime();
+}
+function nextStep(){
+  if(PL.i+1>=PL.steps.length){finish();return;}
+  enterStep(PL.i+1);beep(1320,0.18);
+}
+function tick(){
+  if(!PL||!PL.running)return;
+  var t=performance.now();PL.remaining-=t-PL.last;PL.last=t;
+  var s=Math.ceil(PL.remaining/1000);
+  if(s>=1&&s<=3&&s!==PL.lastBeep){PL.lastBeep=s;beep(880,0.07);}
+  if(PL.remaining<=0){nextStep();return;}
+  updateTime();
+}
+function frame(ts){
+  if(!lastFrame)lastFrame=ts;
+  var dt=Math.min(0.1,(ts-lastFrame)/1000);lastFrame=ts;
+  if(PL&&PL.running&&!reduced)animT+=dt;
+  draw();
+  raf=requestAnimationFrame(frame);
+}
+function openPlayer(items,label,doneKey){
+  var work=expand(items);
+  var steps=[{type:'ready',ex:work[0].ex,sec:8,side:work[0].side}].concat(work);
+  PL={steps:steps,i:0,remaining:0,running:true,last:0,total:steps.reduce(function(a,s){return a+s.sec;},0),label:label,doneKey:doneKey,lastBeep:null};
+  unlockSound();
+  if(!radio)radioStart();
+  requestWake();
+  $('player').hidden=false;$('pRun').hidden=false;$('pDone').hidden=true;$('pControls').hidden=false;
+  document.body.style.overflow='hidden';
+  enterStep(0);
+  clearInterval(timer);timer=setInterval(tick,100);
+  cancelAnimationFrame(raf);lastFrame=0;raf=requestAnimationFrame(frame);
+  $('pPlay').focus();
+}
+function closePlayer(){
+  clearInterval(timer);cancelAnimationFrame(raf);
+  $('player').hidden=true;document.body.style.overflow='';
+  try{if(wake){wake.release();wake=null;}}catch(e){}
+  stopVideoLock();radioStop();
+  PL=null;
+}
+function finish(){
+  clearInterval(timer);
+  $('pRun').hidden=true;$('pControls').hidden=true;$('pDone').hidden=false;
+  $('pCount').textContent='Fertig';$('pBar').style.width='100%';
+  beep(1320,0.3);
+  $('pDoneText').textContent=PL.label+' ist abgeschlossen. Etwa '+Math.round((PL.total-8)/60)+' Minuten.';
+  if(PL.doneKey){var k=PL.doneKey[0],p=PL.doneKey[1];store.done[k]=store.done[k]||{};store.done[k][p]=1;save();}
+  render();
+  $('pDoneBtn').focus();
+}
+
+/* Ereignisse */
+$('week').addEventListener('click',function(e){
+  var b=e.target.closest('[data-i]');if(!b)return;
+  sel=+b.dataset.i;render();
+});
+$('day').addEventListener('click',function(e){
+  var s=e.target.closest('[data-start]'),o=e.target.closest('[data-one]');
+  if(s){
+    var k=s.dataset.start;
+    openPlayer(PLANS[k].items,PLANS[k].title,[dkey(days[sel]),k==='kraft'?'k':'r']);
+  }else if(o){
+    var parts=o.dataset.one.split(':'),it=PLANS[parts[0]].items[+parts[1]];
+    openPlayer([it],EX[it.ex].name,null);
+  }
+});
+$('pClose').addEventListener('click',closePlayer);
+$('pDoneBtn').addEventListener('click',closePlayer);
+$('pPlay').addEventListener('click',function(){
+  if(!PL)return;
+  PL.running=!PL.running;
+  if(PL.running)PL.last=performance.now();
+  $('pPlay').textContent=PL.running?'Pause':'Fortsetzen';
+  if(PL.running)radioStart();else radioStop();
+});
+$('pSkip').addEventListener('click',function(){if(PL)nextStep();});
+$('pPrev').addEventListener('click',function(){
+  if(!PL)return;
+  var cur=PL.steps[PL.i];
+  var elapsed=cur.sec-PL.remaining/1000;
+  enterStep(elapsed>3||PL.i===0?PL.i:PL.i-1);
+});
+$('pSound').addEventListener('click',function(){
+  store.sound=!store.sound;save();
+  if(store.sound){unlockSound();setTimeout(function(){beep(1320);},150);}
+  $('pSound').textContent=store.sound?'Ton an':'Ton aus';
+  $('pSound').setAttribute('aria-pressed',String(store.sound));
+});
+$('pSound').textContent=store.sound?'Ton an':'Ton aus';
+$('pSound').setAttribute('aria-pressed',String(store.sound));
+$('stage').addEventListener('click',function(){if(reduced&&PL){animT+=curAnim.period/curAnim.poses.length;draw();}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&PL)closePlayer();});
+
+render();radioUI();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
