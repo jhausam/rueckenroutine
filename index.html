@@ -57,9 +57,6 @@ h1{margin:2px 0 4px;font-family:var(--display);font-weight:800;font-size:36px;li
 .sw .knob{display:block;width:24px;height:24px;border-radius:50%;background:var(--accent-ink);transition:transform .15s}
 .sw[aria-checked="true"] .knob{transform:translateX(24px)}
 .sw[aria-checked="false"] .k,.sw[aria-checked="true"] .l{color:var(--ink)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--line);border-radius:12px;padding:4px}
-.seg button{background:transparent;border:0;border-radius:9px;min-height:44px;font-weight:700;font-size:15px}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent)}
 .stat{margin:0;color:var(--muted);font-size:15px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .day{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 9px;min-height:78px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
@@ -436,10 +433,8 @@ var days=[];
 for(var di=0;di<7;di++)days.push(new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+di));
 var sel=idxToday;
 function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-/* Variante wechselt von Tag zu Tag, lässt sich aber umschalten */
-var pick=null;
-function variant(){return pick||(sel%2===0?'A':'B');}
-function seg(name,cur,opts){return '<div class="seg" role="group" aria-label="'+name+'">'+opts.map(function(o){return '<button type="button" data-'+name.toLowerCase()+'="'+o[0]+'" aria-pressed="'+(o[0]===cur)+'">'+o[1]+'</button>';}).join('')+'</div>';}
+/* Variante wechselt jeden Tag, auch über das Wochenende hinweg */
+function variant(){var d=days[sel];return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%2===0?'B':'A';}
 function isLong(i){var r=store.done[dkey(days[i])];return !!(r&&r.r==='lang');}
 function isDone(i,part){var r=store.done[dkey(days[i])];return !!(r&&r[part]);}
 
@@ -465,7 +460,6 @@ function render(){
   }).join('');
   var d=days[sel];
   var h='<h2 class="dh">'+(sel===idxToday?'Heute · ':'')+DL[sel]+', '+d.getDate()+'. '+MN[d.getMonth()]+'</h2>';
-  h+=seg('Variante',variant(),[['A','Variante A'],['B','Variante B']]);
   h+=planCard(store.len+variant(),isDone(sel,'r'));
   h+='<p class="hint">Tippe eine Übung an, um nur sie zu starten.</p>';
   h+='<section class="card"><h3>Sitzpausen</h3><ul class="plain">'+
@@ -710,11 +704,9 @@ function finish(){
 $('lenSw').addEventListener('click',function(){store.len=store.len==='lang'?'kurz':'lang';save();render();});
 $('week').addEventListener('click',function(e){
   var b=e.target.closest('[data-i]');if(!b)return;
-  sel=+b.dataset.i;pick=null;render();
+  sel=+b.dataset.i;render();
 });
 $('day').addEventListener('click',function(e){
-  var g=e.target.closest('.seg button');
-  if(g){pick=g.dataset.variante;render();return;}
   var s=e.target.closest('[data-start]'),o=e.target.closest('[data-one]');
   if(s){
     var k=s.dataset.start;
