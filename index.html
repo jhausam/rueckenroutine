@@ -305,9 +305,9 @@ var ANIMS={
     X(LY,{uN:0,fN:0,uF:180,fF:180}),
     X(LY,{uN:-30,fN:70,uF:210,fF:110}),
     X(LY,{uN:0,fN:0,uF:180,fF:180})]},
-  row:{view:'side',period:3.8,weight:'wN',props:'<path class="pl" d="M205 136H252M210 136V196M247 136V196"/>',poses:[
-    P({hip:[150,114],torso:25,head:25,tN:-100,sN:-100,tF:-75,sF:-95,uN:-100,fN:-95,uF:-80,fF:-90}),
-    P({hip:[150,114],torso:25,head:25,tN:-100,sN:-100,tF:-75,sF:-95,uN:195,fN:-80,uF:-80,fF:-90})]},
+  row:{view:'side',period:3.8,band:['wN','fF'],props:'<path class="pl" d="M205 136H252M210 136V196M247 136V196"/>',poses:[
+    P({hip:[150,114],torso:25,head:25,tN:-100,sN:-100,tF:-62,sF:-80,uN:-100,fN:-95,uF:-80,fF:-90}),
+    P({hip:[150,114],torso:25,head:25,tN:-100,sN:-100,tF:-62,sF:-80,uN:195,fN:-80,uF:-80,fF:-90})]},
   sitsquat:{view:'side',period:4.4,props:'<path class="pl" d="M104 153H160M106 153V196M156 153V196M104 153V112"/>',poses:[
     P({hip:[188,114],torso:90,head:90,tN:-90,sN:-90,tF:-92,sF:-92,uN:0,fN:0,uF:5,fF:5}),
     P({hip:[150,148],torso:65,head:60,tN:-10,sN:-95,tF:-12,sF:-97,uN:10,fN:10,uF:15,fF:15})]},
@@ -334,12 +334,12 @@ var EX={
   birddog:{name:'Bird Dog',anim:'birddog',cue:'Vierfüßlerstand. Einen Arm und das gegenüberliegende Bein waagerecht strecken, Becken ruhig halten, 5 Sekunden halten, zurück. Kein Hohlkreuz.'},
   pullapart:{name:'Band Pull-Aparts',anim:'pullapart',cue:'Leichtes Theraband mit gestreckten Armen vor der Brust halten. Schulterblätter zusammenziehen und das Band auseinanderziehen, langsam zurück.'},
   seatedrow:{name:'Sitzendes Rudern mit Band',anim:'seatedrow',cue:'Langsitz, Theraband um die Füße, Rücken aufrecht. Ellbogen zurückziehen, Schulterblätter zusammen, langsam nachlassen.'},
-  row:{name:'Einarmrudern',anim:'row',cue:'Eine Hand stützt sich auf einem Stuhl, Rücken gerade, in der anderen Hand beide 3-kg-Gewichte in einer Tasche (oder starkes Band). Ellbogen nah am Körper zur Hüfte ziehen, Schulterblatt zurück, 3 Sekunden ablassen. Die letzten Wiederholungen sollen schwer sein.'},
+  row:{name:'Einarmrudern',anim:'row',cue:'Eine Hand stützt sich auf einem Stuhl, Rücken gerade. Das Theraband liegt unter dem vorderen Fuß, das andere Ende in der freien Hand, unten schon leicht gespannt. Ellbogen nah am Körper zur Hüfte ziehen, Schulterblatt zurück, 3 Sekunden ablassen. Zu leicht: Band kürzer greifen oder ein stärkeres nehmen.'},
   facepull:{name:'Face Pulls',anim:'facepull',cue:'Theraband mit Knoten in der geschlossenen Tür (Brusthöhe). Die Hände zum Gesicht ziehen, Ellbogen hoch und weit, Hände auseinander. Die letzten Wiederholungen sollen schwer sein.'},
   ytw:{name:'Y und W',anim:'ytw',cue:'Bauchlage, Stirn auf der Matte, Daumen zeigen nach oben. Die Arme im Wechsel als Y und W anheben, je 3 Sekunden halten, ablegen.'},
-  sitsquat:{name:'Kniebeuge zum Stuhl',anim:'sitsquat',cue:'Füße hüftbreit vor dem Stuhl. Gesäß nach hinten schieben und kontrolliert hinsetzen, kurz berühren, wieder aufstehen. Rücken gerade, Knie über den Füßen. Optional 6 kg vor der Brust.'},
+  sitsquat:{name:'Kniebeuge zum Stuhl',anim:'sitsquat',cue:'Füße hüftbreit vor dem Stuhl. Gesäß nach hinten schieben und kontrolliert hinsetzen, kurz berühren, wieder aufstehen. Rücken gerade, Knie über den Füßen.'},
   sideplank:{name:'Seitstütz',anim:'sideplank',cue:'Seitlich auf dem Unterarm, Ellbogen unter der Schulter, Beine gestreckt. Becken anheben, der Körper bildet eine Linie, ruhig atmen. Beginne mit der Seite, die sich schwächer anfühlt. Zu schwer: Knie auf der Matte lassen.'},
-  rest:{name:'Pause',anim:'rest',cue:'Position wechseln, Band oder Gewicht bereitlegen.'}
+  rest:{name:'Pause',anim:'rest',cue:'Position wechseln, Band bereitlegen.'}
 };
 
 function I(ex,o){return Object.assign({ex:ex,work:60,est:60,rest:0,sets:1,sides:null,reps:null},o||{});}
@@ -357,18 +357,16 @@ var VAR_B=[
   I('clamshell',{reps:'10 Wiederholungen',est:60,sides:LIE}),
   I('birddog',{reps:'5 je Seite, je 5 s halten',est:120}),
   I('seatedrow',{reps:'15 Wiederholungen',est:60})];
-/* Lang: die kurze Fassung plus rund 10 Minuten Kräftigung */
+/* Lang: die kurze Fassung plus rund 10 Minuten für den oberen Rücken */
 var PLUS_A=[
-  I('sideplank',{work:25,sets:2,sides:['linke Seite','rechte Seite']}),
+  I('row',{reps:'10 bis 15 Wiederholungen',est:50,sets:3,sides:ARM}),
   I('ytw',{reps:'8 Wiederholungen, je 3 s halten',est:60,sets:2}),
-  I('row',{reps:'10 bis 15 Wiederholungen',est:50,sets:2,sides:ARM}),
-  I('sitsquat',{reps:'10 Wiederholungen',est:45,sets:2})];
+  I('thread',{reps:'6 Wiederholungen',est:60,sides:ARM})];
 var PLUS_B=[
-  I('glutebridge',{reps:'2 × 10, oben 2 s halten',est:120}),
-  I('openbook',{reps:'8 Wiederholungen',est:60,sides:LIE}),
+  I('facepull',{reps:'12 bis 15 Wiederholungen',est:40,sets:3}),
+  I('row',{reps:'10 bis 15 Wiederholungen',est:50,sets:2,sides:ARM}),
   I('ytw',{reps:'8 Wiederholungen, je 3 s halten',est:60,sets:2}),
-  I('facepull',{reps:'12 bis 15 Wiederholungen',est:40,sets:2}),
-  I('sitsquat',{reps:'10 Wiederholungen',est:45,sets:2})];
+  I('openbook',{reps:'8 Wiederholungen',est:60,sides:LIE})];
 var PLANS={
   kurzA:{title:'Kurz',sub:'Variante A',items:CORE_A.concat(VAR_A,CORE_B)},
   kurzB:{title:'Kurz',sub:'Variante B',items:CORE_A.concat(VAR_B,CORE_B)},
@@ -468,7 +466,7 @@ function render(){
     '<li>Täglich 20 bis 30 Minuten gehen.</li>'+
     '</ul></section>';
   h+='<details class="card"><summary>Material und Hinweise</summary><ul>'+
-    '<li>Material: Matte, Theraband (leicht und mittel), Faszienrolle, zwei Gewichte à 3 kg (zusammen in einer Tasche für das Rudern), Stuhl, Tür (Knoten im Band für Face Pulls).</li>'+
+    '<li>Material: Matte, Theraband (leicht, mittel und stark), Faszienrolle, Stuhl, Tür (Knoten im Band für Face Pulls).</li>'+
     '<li>Kein Ton? Lautstärke prüfen und mit "Ton aus" und wieder "Ton an" im Player einen Testton auslösen. Bei Android vibriert das Handy zusätzlich.</li>'+
     '<li>Duoball (optional): 30 bis 60 Sekunden neben der Wirbelsäule unter den Schulterblättern, nie direkt auf der Wirbelsäule.</li>'+
     '<li>Kobra und Beckenheben: Wird das Ziehen ins Bein stärker oder kommt Taubheit dazu, abbrechen und ärztlich klären lassen.</li>'+
