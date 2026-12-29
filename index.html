@@ -300,11 +300,9 @@ var ANIMS={
   facepull:{view:'front',period:3.8,poses:[
     FRONT({uN:-60,fN:175,uF:-120,fF:5}),
     FRONT({uN:0,fN:90,uF:180,fF:90})]},
-  ytw:{view:'front',period:8,floor:false,props:'<rect x="100" y="0" width="160" height="226" rx="12" fill="var(--prop)" opacity=".55"/>',poses:[
+  ytw:{view:'front',period:7,floor:false,props:'<rect x="100" y="0" width="160" height="226" rx="12" fill="var(--prop)" opacity=".55"/>',poses:[
     X(LY,{uN:60,fN:60,uF:120,fF:120}),
-    X(LY,{uN:0,fN:0,uF:180,fF:180}),
-    X(LY,{uN:-30,fN:70,uF:210,fF:110}),
-    X(LY,{uN:0,fN:0,uF:180,fF:180})]},
+    X(LY,{uN:-30,fN:70,uF:210,fF:110})]},
   row:{view:'side',period:3.8,band:['wN','fF'],props:'<path class="pl" d="M205 136H252M210 136V196M247 136V196"/>',poses:[
     P({hip:[150,114],torso:25,head:25,tN:-100,sN:-100,tF:-62,sF:-80,uN:-100,fN:-95,uF:-80,fF:-90}),
     P({hip:[150,114],torso:25,head:25,tN:-100,sN:-100,tF:-62,sF:-80,uN:195,fN:-80,uF:-80,fF:-90})]},
@@ -322,10 +320,10 @@ var ANIMS={
 var EX={
   breath:{name:'Zwerchfellatmung',anim:'breath',cue:'Rückenlage, Knie angestellt, eine Hand auf dem Bauch, eine auf den unteren Rippen. Durch die Nase einatmen, sodass sich Bauch und Rippen weiten, langsam durch den Mund ausatmen. Etwa 6 Atemzüge.'},
   catcow:{name:'Katze und Kuh',anim:'catcow',cue:'Vierfüßlerstand. Im Wechsel den Rücken rund machen (Kinn zur Brust) und das Brustbein nach vorn und oben schieben. Langsam, mit dem Atem, nicht bis ans Bewegungsende.'},
-  cobra:{name:'Kobra',anim:'cobra',cue:'Bauchlage, Hände unter den Schultern. Oberkörper hochdrücken, das Becken bleibt am Boden. Oben kurz halten und ausatmen, langsam ab. Zieht es ins Bein: abbrechen.'},
+  cobra:{name:'Kobra',anim:'cobra',cue:'Bauchlage, Hände unter den Schultern. Oberkörper hochdrücken, das Becken bleibt am Boden. Oben kurz halten und ausatmen, langsam ab. Zieht es neu oder stärker ins Bein: abbrechen.'},
   roller:{name:'Faszienrolle, Brustwirbel',anim:'roller',cue:'Rolle quer unter den oberen Rücken (Höhe der Schulterblätter), Hände hinter dem Kopf, Kopf stützen. Sanft über die Rolle nach hinten strecken, dann die Position wechseln. Nicht auf Höhe des unteren Rückens.'},
   openbook:{name:'Open Book',anim:'openbook',cue:'Seitenlage, Knie angewinkelt und übereinander, Arme vorn gestreckt. Den oberen Arm wie ein Buch aufklappen, der Blick folgt der Hand, die Knie bleiben unten. Oben ausatmen, dann zurück.'},
-  glutebridge:{name:'Beckenheben',anim:'glutebridge',cue:'Rückenlage, Füße hüftbreit aufgestellt. Gesäß anheben, bis Knie, Hüfte und Schultern eine Linie bilden, oben 2 Sekunden halten, langsam ablassen. Kein Hohlkreuz. Zieht es ins Bein: abbrechen.'},
+  glutebridge:{name:'Beckenheben',anim:'glutebridge',cue:'Rückenlage, Füße hüftbreit aufgestellt. Gesäß anheben, bis Knie, Hüfte und Schultern eine Linie bilden, oben 2 Sekunden halten, langsam ablassen. Kein Hohlkreuz. Zieht es neu oder stärker ins Bein: abbrechen.'},
   deadbug:{name:'Dead Bug',anim:'deadbug',cue:'Rückenlage, Arme zur Decke, Knie über der Hüfte angewinkelt. Einen Arm und das gegenüberliegende Bein langsam ablegen, der untere Rücken bleibt am Boden. Zurück und die Seite wechseln.'},
   hipflexor:{name:'Hüftbeuger-Dehnung',anim:'hipflexor',cue:'Halb kniend (Matte unter dem Knie), vorderer Fuß flach. Becken nach vorn schieben, Oberkörper aufrecht, bis es vorn an der Hüfte des hinteren Beins zieht. Kein Hohlkreuz.'},
   chin:{name:'Chin Tucks',anim:'chin',cue:'Aufrecht sitzen. Das Kinn waagerecht nach hinten schieben (Doppelkinn), 3 Sekunden halten, lösen. Der Blick bleibt geradeaus.'},
@@ -333,9 +331,9 @@ var EX={
   clamshell:{name:'Clamshell',anim:'clamshell',cue:'Seitenlage, Knie angewinkelt, Füße zusammen. Das obere Knie öffnen wie eine Muschel, ohne dass das Becken nach hinten kippt, langsam schließen.'},
   birddog:{name:'Bird Dog',anim:'birddog',cue:'Vierfüßlerstand. Einen Arm und das gegenüberliegende Bein waagerecht strecken, Becken ruhig halten, 5 Sekunden halten, zurück. Kein Hohlkreuz.'},
   pullapart:{name:'Band Pull-Aparts',anim:'pullapart',cue:'Leichtes Theraband mit gestreckten Armen vor der Brust halten. Schulterblätter zusammenziehen und das Band auseinanderziehen, langsam zurück.'},
-  seatedrow:{name:'Sitzendes Rudern mit Band',anim:'seatedrow',cue:'Langsitz, Theraband um die Füße, Rücken aufrecht. Ellbogen zurückziehen, Schulterblätter zusammen, langsam nachlassen.'},
-  row:{name:'Einarmrudern',anim:'row',cue:'Eine Hand stützt sich auf einem Stuhl, Rücken gerade. Das Theraband liegt unter dem vorderen Fuß, das andere Ende in der freien Hand, unten schon leicht gespannt. Ellbogen nah am Körper zur Hüfte ziehen, Schulterblatt zurück, 3 Sekunden ablassen. Zu leicht: Band kürzer greifen oder ein stärkeres nehmen.'},
-  facepull:{name:'Face Pulls',anim:'facepull',cue:'Theraband mit Knoten in der geschlossenen Tür (Brusthöhe). Die Hände zum Gesicht ziehen, Ellbogen hoch und weit, Hände auseinander. Die letzten Wiederholungen sollen schwer sein.'},
+  seatedrow:{name:'Sitzendes Rudern mit Band',anim:'seatedrow',cue:'Sitzen mit leicht gebeugten Knien, Theraband einmal um beide Füße gewickelt, damit es nicht abrutscht. Rücken aufrecht. Ellbogen zurückziehen, Schulterblätter zusammen, langsam nachlassen.'},
+  row:{name:'Einarmrudern',anim:'row',cue:'Eine Hand stützt sich auf einen festen Stuhl. Der Fuß dieser Seite steht vorn, fest auf dem Theraband, die andere Hand hält das Band unten schon leicht gespannt. Aus der Hüfte vorbeugen, Rücken gerade. Ellbogen nah am Körper zur Hüfte ziehen, Schulterblatt zurück, langsam ablassen. Zu leicht: Band kürzer greifen. Die Seite meint den ziehenden Arm.'},
+  facepull:{name:'Face Pulls',anim:'facepull',cue:'Theraband mit Knoten in der geschlossenen Tür (Brusthöhe), auf der Seite stehen, zu der die Tür nicht aufgeht. Die Hände zum Gesicht ziehen, Ellbogen hoch und weit, Hände auseinander. Die letzten Wiederholungen sollen schwer sein.'},
   ytw:{name:'Y und W',anim:'ytw',cue:'Bauchlage, Stirn auf der Matte, Daumen zeigen nach oben. Die Arme im Wechsel als Y und W anheben, je 3 Sekunden halten, ablegen.'},
   sitsquat:{name:'Kniebeuge zum Stuhl',anim:'sitsquat',cue:'Füße hüftbreit vor dem Stuhl. Gesäß nach hinten schieben und kontrolliert hinsetzen, kurz berühren, wieder aufstehen. Rücken gerade, Knie über den Füßen.'},
   sideplank:{name:'Seitstütz',anim:'sideplank',cue:'Seitlich auf dem Unterarm, Ellbogen unter der Schulter, Beine gestreckt. Becken anheben, der Körper bildet eine Linie, ruhig atmen. Beginne mit der Seite, die sich schwächer anfühlt. Zu schwer: Knie auf der Matte lassen.'},
@@ -350,22 +348,22 @@ var CORE_B=[I('hipflexor',{work:40,sides:['linkes Knie am Boden','rechtes Knie a
 var VAR_A=[
   I('openbook',{reps:'8 Wiederholungen',est:60,sides:LIE}),
   I('glutebridge',{reps:'2 × 10, oben 2 s halten',est:120}),
-  I('deadbug',{reps:'6 je Seite, im Wechsel',est:120}),
+  I('deadbug',{reps:'8 je Seite, im Wechsel',est:120}),
   I('pullapart',{reps:'15 Wiederholungen',est:60})];
 var VAR_B=[
   I('thread',{reps:'6 Wiederholungen',est:60,sides:ARM}),
-  I('clamshell',{reps:'10 Wiederholungen',est:60,sides:LIE}),
-  I('birddog',{reps:'5 je Seite, je 5 s halten',est:120}),
+  I('clamshell',{reps:'15 Wiederholungen',est:60,sides:LIE}),
+  I('birddog',{reps:'7 je Seite, je 5 s halten',est:120}),
   I('seatedrow',{reps:'15 Wiederholungen',est:60})];
 /* Lang: die kurze Fassung plus rund 10 Minuten für den oberen Rücken */
 var PLUS_A=[
-  I('row',{reps:'10 bis 15 Wiederholungen',est:50,sets:3,sides:ARM}),
-  I('ytw',{reps:'8 Wiederholungen, je 3 s halten',est:60,sets:2}),
+  I('row',{reps:'10 bis 12 Wiederholungen',est:55,sets:3,sides:ARM}),
+  I('ytw',{reps:'8 im Wechsel (4 Y, 4 W), je 3 s halten',est:60,sets:2}),
   I('thread',{reps:'6 Wiederholungen',est:60,sides:ARM})];
 var PLUS_B=[
-  I('facepull',{reps:'12 bis 15 Wiederholungen',est:40,sets:3}),
-  I('row',{reps:'10 bis 15 Wiederholungen',est:50,sets:2,sides:ARM}),
-  I('ytw',{reps:'8 Wiederholungen, je 3 s halten',est:60,sets:2}),
+  I('facepull',{reps:'10 bis 12 Wiederholungen',est:40,sets:3}),
+  I('row',{reps:'10 bis 12 Wiederholungen',est:55,sets:2,sides:ARM}),
+  I('ytw',{reps:'8 im Wechsel (4 Y, 4 W), je 3 s halten',est:60,sets:2}),
   I('openbook',{reps:'8 Wiederholungen',est:60,sides:LIE})];
 var PLANS={
   kurzA:{title:'Kurz',sub:'Variante A',items:CORE_A.concat(VAR_A,CORE_B)},
@@ -466,11 +464,11 @@ function render(){
     '<li>Täglich 20 bis 30 Minuten gehen.</li>'+
     '</ul></section>';
   h+='<details class="card"><summary>Material und Hinweise</summary><ul>'+
-    '<li>Material: Matte, Theraband (leicht, mittel und stark), Faszienrolle, Stuhl, Tür (Knoten im Band für Face Pulls).</li>'+
+    '<li>Vor dem Start bereitlegen: Matte, Theraband (leicht, mittel und stark), Faszienrolle, Stuhl, Tür (Knoten im Band für Face Pulls).</li>'+
     '<li>Kein Ton? Lautstärke prüfen und mit "Ton aus" und wieder "Ton an" im Player einen Testton auslösen. Bei Android vibriert das Handy zusätzlich.</li>'+
     '<li>Duoball (optional): 30 bis 60 Sekunden neben der Wirbelsäule unter den Schulterblättern, nie direkt auf der Wirbelsäule.</li>'+
-    '<li>Kobra und Beckenheben: Wird das Ziehen ins Bein stärker oder kommt Taubheit dazu, abbrechen und ärztlich klären lassen.</li>'+
-    '<li>Brustschmerz, Atemnot oder Ausstrahlung in Arm oder Kiefer: sofort ärztlich abklären.</li>'+
+    '<li>Neues oder stärkeres Ziehen ins Bein: Übung abbrechen. Taubheit im Schritt, Schwäche im Bein oder Probleme mit Blase oder Darm: Notaufnahme.</li>'+
+    '<li>Brustschmerz, Atemnot oder Ausstrahlung in Arm oder Kiefer: 112.</li>'+
     '</ul></details>';
   $('day').innerHTML=h;
 }
