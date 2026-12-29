@@ -51,6 +51,9 @@ h1{margin:2px 0 4px;font-family:var(--display);font-weight:800;font-size:36px;li
 .rbtn{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 8px;min-height:44px;min-width:44px;font-size:13px;font-weight:700}
 .rbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .rmsg:empty{display:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--line);border-radius:12px;padding:4px}
+.seg button{background:transparent;border:0;border-radius:9px;min-height:44px;font-weight:700;font-size:15px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent)}
 .stat{margin:0;color:var(--muted);font-size:15px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .day{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 9px;min-height:78px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
@@ -338,23 +341,33 @@ var ARM=['linker Arm','rechter Arm'];
 var LIE=['Seitenlage links','Seitenlage rechts'];
 var CORE_A=[I('breath',{work:60}),I('catcow',{reps:'6 bis 8 langsame Wiederholungen',est:60}),I('cobra',{reps:'10 Wiederholungen, oben kurz halten',est:90}),I('roller',{work:90})];
 var CORE_B=[I('hipflexor',{work:40,sides:['linkes Knie am Boden','rechtes Knie am Boden']}),I('chin',{reps:'8 Wiederholungen, je 3 s halten',est:60})];
+var VAR_A=[
+  I('openbook',{reps:'8 Wiederholungen',est:60,sides:LIE}),
+  I('glutebridge',{reps:'2 × 10, oben 2 s halten',est:120}),
+  I('deadbug',{reps:'6 je Seite, im Wechsel',est:120}),
+  I('pullapart',{reps:'15 Wiederholungen',est:60})];
+var VAR_B=[
+  I('thread',{reps:'6 Wiederholungen',est:60,sides:ARM}),
+  I('clamshell',{reps:'10 Wiederholungen',est:60,sides:LIE}),
+  I('birddog',{reps:'5 je Seite, je 5 s halten',est:120}),
+  I('seatedrow',{reps:'15 Wiederholungen',est:60})];
+/* Lang: die kurze Fassung plus rund 10 Minuten Kräftigung */
+var PLUS_A=[
+  I('sideplank',{work:25,sets:2,sides:['linke Seite','rechte Seite']}),
+  I('ytw',{reps:'8 Wiederholungen, je 3 s halten',est:60,sets:2}),
+  I('row',{reps:'10 bis 15 Wiederholungen',est:50,sets:2,sides:ARM}),
+  I('sitsquat',{reps:'10 Wiederholungen',est:45,sets:2})];
+var PLUS_B=[
+  I('glutebridge',{reps:'2 × 10, oben 2 s halten',est:120}),
+  I('openbook',{reps:'8 Wiederholungen',est:60,sides:LIE}),
+  I('ytw',{reps:'8 Wiederholungen, je 3 s halten',est:60,sets:2}),
+  I('facepull',{reps:'12 bis 15 Wiederholungen',est:40,sets:2}),
+  I('sitsquat',{reps:'10 Wiederholungen',est:45,sets:2})];
 var PLANS={
-  rA:{title:'Morgenroutine',sub:'Variante A',items:CORE_A.concat([
-    I('openbook',{reps:'8 Wiederholungen',est:60,sides:LIE}),
-    I('glutebridge',{reps:'2 × 10, oben 2 s halten',est:120}),
-    I('deadbug',{reps:'6 je Seite, im Wechsel',est:120}),
-    I('pullapart',{reps:'15 Wiederholungen',est:60})],CORE_B)},
-  rB:{title:'Morgenroutine',sub:'Variante B',items:CORE_A.concat([
-    I('thread',{reps:'6 Wiederholungen',est:60,sides:ARM}),
-    I('clamshell',{reps:'10 Wiederholungen',est:60,sides:LIE}),
-    I('birddog',{reps:'5 je Seite, je 5 s halten',est:120}),
-    I('seatedrow',{reps:'15 Wiederholungen',est:60})],CORE_B)},
-  kraft:{title:'Krafttraining',sub:'Rücken, Beine, Rumpf',items:[
-    I('row',{reps:'10 bis 15 Wiederholungen',est:50,sets:3,sides:ARM}),
-    I('facepull',{reps:'12 bis 15 Wiederholungen',est:40,sets:3}),
-    I('ytw',{reps:'8 Wiederholungen, je 3 s halten',est:60,sets:2}),
-    I('sitsquat',{reps:'10 Wiederholungen',est:45,sets:3}),
-    I('sideplank',{work:25,sets:3,sides:['linke Seite','rechte Seite']})]}
+  kurzA:{title:'Kurz',sub:'Variante A',items:CORE_A.concat(VAR_A,CORE_B)},
+  kurzB:{title:'Kurz',sub:'Variante B',items:CORE_A.concat(VAR_B,CORE_B)},
+  langA:{title:'Lang',sub:'Variante A',items:CORE_A.concat(VAR_A,PLUS_A,CORE_B)},
+  langB:{title:'Lang',sub:'Variante B',items:CORE_A.concat(VAR_B,PLUS_B,CORE_B)}
 };
 
 var PAUSE=5;
@@ -399,8 +412,8 @@ var reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: re
 
 /* Speicher */
 var KEY='ruecken-plan-v1';
-var store={done:{},sound:true,radio:'off'};
-try{var s0=JSON.parse(localStorage.getItem(KEY)||'null');if(s0&&s0.done){store.done=s0.done;store.sound=s0.sound!==false;store.radio=s0.radio||'off';}}catch(e){}
+var store={done:{},sound:true,radio:'off',len:'kurz'};
+try{var s0=JSON.parse(localStorage.getItem(KEY)||'null');if(s0&&s0.done){store.done=s0.done;store.sound=s0.sound!==false;store.radio=s0.radio||'off';store.len=s0.len==='lang'?'lang':'kurz';}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
 
 /* Woche */
@@ -414,8 +427,11 @@ var days=[];
 for(var di=0;di<7;di++)days.push(new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+di));
 var sel=idxToday;
 function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function isStrength(i){return i===1||i===4;}
-function routineKey(i){return i%2===0?'rA':'rB';}
+/* Variante wechselt von Tag zu Tag, lässt sich aber umschalten */
+var pick=null;
+function variant(){return pick||(sel%2===0?'A':'B');}
+function seg(name,cur,opts){return '<div class="seg" role="group" aria-label="'+name+'">'+opts.map(function(o){return '<button type="button" data-'+name.toLowerCase()+'="'+o[0]+'" aria-pressed="'+(o[0]===cur)+'">'+o[1]+'</button>';}).join('')+'</div>';}
+function isLong(i){var r=store.done[dkey(days[i])];return !!(r&&r.r==='lang');}
 function isDone(i,part){var r=store.done[dkey(days[i])];return !!(r&&r[part]);}
 
 function planCard(key,done){
@@ -428,20 +444,20 @@ function planCard(key,done){
 
 function render(){
   $('weekLabel').textContent='Woche '+isoWeek(monday)+' · '+MN[monday.getMonth()]+' '+monday.getFullYear();
-  var cr=0,ck=0;for(var k=0;k<7;k++){if(isDone(k,'r'))cr++;if(isDone(k,'k'))ck++;}
-  $('weekStat').textContent='Diese Woche: Routine '+cr+' von 7 Tagen, Kraft '+ck+' von 2';
+  var cr=0,cl=0;for(var k=0;k<7;k++){if(isDone(k,'r'))cr++;if(isDone(k,'r')&&isLong(k))cl++;}
+  $('weekStat').textContent='Diese Woche: '+cr+' von 7 Tagen'+(cl?', davon '+cl+' lang':'');
   $('week').innerHTML=days.map(function(d,i){
-    var st=isStrength(i);
-    return '<button type="button" class="day" data-i="'+i+'" aria-pressed="'+(sel===i)+'"'+(i===idxToday?' aria-current="date"':'')+' aria-label="'+DL[i]+', '+d.getDate()+'. '+MN[d.getMonth()]+(st?', Krafttag':'')+'">'+
+    var dn=isDone(i,'r'),st=dn&&isLong(i);
+    return '<button type="button" class="day" data-i="'+i+'" aria-pressed="'+(sel===i)+'"'+(i===idxToday?' aria-current="date"':'')+' aria-label="'+DL[i]+', '+d.getDate()+'. '+MN[d.getMonth()]+(dn?', erledigt':'')+'">'+
       '<span class="dn">'+DN[i]+'</span><span class="dd">'+d.getDate()+'</span>'+
-      '<span class="tag'+(st?'':' none')+'">'+(st?'Kraft':'&nbsp;')+'</span>'+
-      '<span class="dots"><span class="dot'+(isDone(i,'r')?' on':'')+'"></span>'+(st?'<span class="dot'+(isDone(i,'k')?' on':'')+'"></span>':'')+'</span></button>';
+      '<span class="tag'+(st?'':' none')+'">'+(st?'Lang':'&nbsp;')+'</span>'+
+      '<span class="dots"><span class="dot'+(dn?' on':'')+'"></span>'+'</span></button>';
   }).join('');
   var d=days[sel];
   var h='<h2 class="dh">'+(sel===idxToday?'Heute · ':'')+DL[sel]+', '+d.getDate()+'. '+MN[d.getMonth()]+'</h2>';
-  h+=planCard(routineKey(sel),isDone(sel,'r'));
-  if(isStrength(sel))h+=planCard('kraft',isDone(sel,'k'));
-  else h+='<p class="hint">Kein Krafttag. Krafttage sind Dienstag und Freitag.</p>';
+  h+=seg('Laenge',store.len,[['kurz','Kurz · 15 Min'],['lang','Lang · 25 Min']]);
+  h+=seg('Variante',variant(),[['A','Variante A'],['B','Variante B']]);
+  h+=planCard(store.len+variant(),isDone(sel,'r'));
   h+='<p class="hint">Tippe eine Übung an, um nur sie zu starten.</p>';
   h+='<section class="card"><h3>Sitzpausen</h3><ul class="plain">'+
     '<li>Alle 30 bis 45 Minuten für 1 bis 2 Minuten aufstehen.</li>'+
@@ -676,7 +692,7 @@ function finish(){
   $('pCount').textContent='Fertig';$('pBar').style.width='100%';
   beep(1320,0.3);
   $('pDoneText').textContent=PL.label+' ist abgeschlossen. Etwa '+Math.round((PL.total-8)/60)+' Minuten.';
-  if(PL.doneKey){var k=PL.doneKey[0],p=PL.doneKey[1];store.done[k]=store.done[k]||{};store.done[k][p]=1;save();}
+  if(PL.doneKey){var k=PL.doneKey[0],p=PL.doneKey[1];store.done[k]=store.done[k]||{};store.done[k][p]=PL.doneKey[2];save();}
   render();
   $('pDoneBtn').focus();
 }
@@ -684,13 +700,15 @@ function finish(){
 /* Ereignisse */
 $('week').addEventListener('click',function(e){
   var b=e.target.closest('[data-i]');if(!b)return;
-  sel=+b.dataset.i;render();
+  sel=+b.dataset.i;pick=null;render();
 });
 $('day').addEventListener('click',function(e){
+  var g=e.target.closest('.seg button');
+  if(g){if(g.dataset.laenge){store.len=g.dataset.laenge;save();}else pick=g.dataset.variante;render();return;}
   var s=e.target.closest('[data-start]'),o=e.target.closest('[data-one]');
   if(s){
     var k=s.dataset.start;
-    openPlayer(PLANS[k].items,PLANS[k].title,[dkey(days[sel]),k==='kraft'?'k':'r']);
+    openPlayer(PLANS[k].items,'Der Rückenplan ('+PLANS[k].title.toLowerCase()+')',[dkey(days[sel]),'r',k.slice(0,4)]);
   }else if(o){
     var parts=o.dataset.one.split(':'),it=PLANS[parts[0]].items[+parts[1]];
     openPlayer([it],EX[it.ex].name,null);
