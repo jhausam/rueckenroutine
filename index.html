@@ -300,11 +300,11 @@ var ANIMS={
     FRONT({uN:-60,fN:175,uF:-120,fF:5}),
     FRONT({uN:0,fN:0,uF:180,fF:180})]},
   seatedrow:{view:'side',period:3.8,band:['wN','fN'],poses:[
-    P({hip:[170,186],torso:90,head:90,tN:0,sN:0,tF:-2,sF:-2,uN:0,fN:0,uF:3,fF:3}),
-    P({hip:[170,186],torso:92,head:90,tN:0,sN:0,tF:-2,sF:-2,uN:190,fN:5,uF:193,fF:5})]},
-  facepull:{view:'front',period:3.8,poses:[
-    FRONT({uN:-60,fN:175,uF:-120,fF:5}),
-    FRONT({uN:0,fN:90,uF:180,fF:90})]},
+    P({hip:[170,186],torso:90,head:90,tN:16,sN:-16,tF:13,sF:-13,uN:0,fN:0,uF:3,fF:3}),
+    P({hip:[170,186],torso:92,head:90,tN:16,sN:-16,tF:13,sF:-13,uN:190,fN:5,uF:193,fF:5})]},
+  facepull:{view:'side',period:3.8,band:['wN','fN'],poses:[
+    P({hip:[170,186],torso:90,head:90,tN:16,sN:-16,tF:13,sF:-13,uN:-20,fN:-12,uF:-16,fF:-8}),
+    P({hip:[170,186],torso:92,head:90,tN:16,sN:-16,tF:13,sF:-13,uN:172,fN:48,uF:176,fF:52})]},
   ytw:{view:'front',period:7,floor:false,props:'<rect x="100" y="0" width="160" height="226" rx="12" fill="var(--prop)" opacity=".55"/>',poses:[
     X(LY,{uN:60,fN:60,uF:120,fF:120}),
     X(LY,{uN:-30,fN:70,uF:210,fF:110})]},
@@ -338,7 +338,7 @@ var EX={
   pullapart:{name:'Band Pull-Aparts',anim:'pullapart',cue:'Leichtes Theraband mit gestreckten Armen vor der Brust halten. Schulterblätter zusammenziehen und das Band auseinanderziehen, langsam zurück.'},
   seatedrow:{name:'Sitzendes Rudern mit Band',anim:'seatedrow',cue:'Sitzen mit leicht gebeugten Knien, Theraband einmal um beide Füße gewickelt, damit es nicht abrutscht. Rücken aufrecht. Ellbogen zurückziehen, Schulterblätter zusammen, langsam nachlassen.'},
   row:{name:'Einarmrudern',anim:'row',cue:'Eine Hand stützt sich auf einen festen Stuhl. Der Fuß dieser Seite steht vorn, fest auf dem Theraband, die andere Hand hält das Band unten schon leicht gespannt. Aus der Hüfte vorbeugen, Rücken gerade. Ellbogen nah am Körper zur Hüfte ziehen, Schulterblatt zurück, langsam ablassen. Zu leicht: Band kürzer greifen. Die Seite meint den ziehenden Arm.'},
-  facepull:{name:'Face Pulls',anim:'facepull',cue:'Theraband mit Knoten in der geschlossenen Tür (Brusthöhe), auf der Seite stehen, zu der die Tür nicht aufgeht. Die Hände zum Gesicht ziehen, Ellbogen hoch und weit, Hände auseinander. Die letzten Wiederholungen sollen schwer sein.'},
+  facepull:{name:'Face Pulls im Sitzen',anim:'facepull',cue:'Sitzen mit leicht gebeugten Knien, Theraband einmal um beide Füße gewickelt, damit es nicht abrutscht. Rücken aufrecht, nicht zurücklehnen. Die Hände zum Gesicht ziehen, Ellbogen hoch und weit nach außen, Schulterblätter zusammen, langsam nachlassen. Schultern nicht zu den Ohren ziehen. Die letzten Wiederholungen sollen schwer sein.'},
   ytw:{name:'Y und W',anim:'ytw',cue:'Bauchlage, Stirn auf der Matte, Daumen zeigen nach oben. Die Arme im Wechsel als Y und W anheben, je 3 Sekunden halten, ablegen.'},
   sitsquat:{name:'Kniebeuge zum Stuhl',anim:'sitsquat',cue:'Füße hüftbreit vor dem Stuhl. Gesäß nach hinten schieben und kontrolliert hinsetzen, kurz berühren, wieder aufstehen. Rücken gerade, Knie über den Füßen.'},
   sideplank:{name:'Seitstütz',anim:'sideplank',cue:'Seitlich auf dem Unterarm, Ellbogen unter der Schulter, Beine gestreckt. Becken anheben, der Körper bildet eine Linie, ruhig atmen. Beginne mit der Seite, die sich schwächer anfühlt. Zu schwer: Knie auf der Matte lassen.'},
@@ -476,7 +476,7 @@ function render(){
     '<li>Täglich 20 bis 30 Minuten gehen.</li>'+
     '</ul></section>';
   h+='<details class="card"><summary>Material und Hinweise</summary><ul>'+
-    '<li>Vor dem Start bereitlegen: Matte, Theraband (leicht, mittel und stark), Faszienrolle, Stuhl, Tür (Knoten im Band für Face Pulls).</li>'+
+    '<li>Vor dem Start bereitlegen: Matte, Theraband (leicht, mittel und stark), Faszienrolle, Stuhl.</li>'+
     '<li>Kein Ton? Lautstärke prüfen und mit "Ton aus" und wieder "Ton an" im Player einen Testton auslösen. Bei Android vibriert das Handy zusätzlich.</li>'+
     '<li>Duoball (optional): 30 bis 60 Sekunden neben der Wirbelsäule unter den Schulterblättern, nie direkt auf der Wirbelsäule.</li>'+
     '<li>Neues oder stärkeres Ziehen ins Bein: Übung abbrechen. Taubheit im Schritt, Schwäche im Bein oder Probleme mit Blase oder Darm: Notaufnahme.</li>'+
