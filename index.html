@@ -416,8 +416,8 @@ var reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: re
 
 /* Speicher */
 var KEY='ruecken-plan-v1';
-var store={done:{},sound:true,radio:'off',len:'kurz'};
-try{var s0=JSON.parse(localStorage.getItem(KEY)||'null');if(s0&&s0.done){store.done=s0.done;store.sound=s0.sound!==false;store.radio=s0.radio||'off';store.len=s0.len==='lang'?'lang':'kurz';}}catch(e){}
+var store={done:{},sound:true,len:'kurz'};
+try{var s0=JSON.parse(localStorage.getItem(KEY)||'null');if(s0&&s0.done){store.done=s0.done;store.sound=s0.sound!==false;store.len=s0.len==='lang'?'lang':'kurz';}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
 
 /* Woche */
@@ -549,14 +549,15 @@ function beep(freq){
   }
   try{if(store.sound&&navigator.vibrate)navigator.vibrate(freq>1000?150:40);}catch(e){}
 }
-/* Radio Isla Negra: läuft mit dem Training, pausiert mit und endet mit ihm. */
+/* Radio Isla Negra: startet nur auf Antippen, pausiert mit dem Training und endet mit ihm. */
 var STATIONS={slowbeat:['Slowbeat',8010],rin:['RIN',8000],upbeat:['Upbeat',8030]};
 var STREAMS=['basic.aac','diamond.aac'];
-var radio=null;
+var radio=null,station='off'; // Auswahl wird nicht gespeichert: Musik nur nach Antippen
+function radioOff(){station='off';radioStop();}
 function radioMsg(t){document.querySelectorAll('.rmsg').forEach(function(m){m.textContent=t;});}
 function radioUI(){
-  document.querySelectorAll('.rbtn').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.radio===store.radio));});
-  if(!radio)radioMsg(STATIONS[store.radio]?'Radio: '+STATIONS[store.radio][0]+' startet mit dem Training':'');
+  document.querySelectorAll('.rbtn').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.radio===station));});
+  if(!radio)radioMsg(STATIONS[station]?'Radio: '+STATIONS[station][0]+' pausiert':'');
 }
 function radioStop(){
   var r=radio;radio=null;
@@ -565,13 +566,13 @@ function radioStop(){
 }
 function radioStart(){
   radioStop();
-  var st=STATIONS[store.radio];if(!st)return;
+  var st=STATIONS[station];if(!st)return;
   var r={a:new Audio(),n:-1,to:0,ok:false,again:0};radio=r;
   r.a.volume=0.6;
   function next(){
     if(radio!==r)return;
     clearTimeout(r.to);r.n++;
-    if(r.n>=STREAMS.length){radioStop();radioMsg('Radio: '+st[0]+' ist nicht erreichbar');return;}
+    if(r.n>=STREAMS.length){radioOff();radioMsg('Radio: '+st[0]+' ist nicht erreichbar');return;}
     var n=r.n;
     r.a.src='https://radioislanegra.org/radio/'+st[1]+'/'+STREAMS[n];
     radioMsg('Radio: '+st[0]+' lädt …');
@@ -579,7 +580,7 @@ function radioStart(){
     var p=r.a.play();
     if(p&&p.catch)p.catch(function(e){
       if(radio!==r||r.n!==n)return;
-      if(e&&e.name==='NotAllowedError'){radioStop();radioMsg('Radio: bitte den Sender noch einmal antippen');}
+      if(e&&e.name==='NotAllowedError'){radioOff();radioMsg('Radio: bitte den Sender noch einmal antippen');}
       else if(e&&e.name!=='AbortError')next();
     });
   }
@@ -587,7 +588,7 @@ function radioStart(){
   function lost(){ // Verbindung nach dem Start abgerissen: ein paar Mal neu verbinden
     if(radio!==r||!r.ok)return;
     r.ok=false;clearTimeout(r.to);
-    if(++r.again>5){radioStop();radioMsg('Radio: Verbindung verloren');return;}
+    if(++r.again>5){radioOff();radioMsg('Radio: Verbindung verloren');return;}
     radioMsg('Radio: '+st[0]+' verbindet neu …');
     r.to=setTimeout(function(){r.n=-1;next();},2000);
   }
@@ -598,8 +599,8 @@ function radioStart(){
 document.querySelectorAll('.rbtn').forEach(function(b){
   b.addEventListener('click',function(){
     var k=b.dataset.radio;
-    if(store.radio===k&&radio){store.radio='off';save();radioStop();return;}
-    store.radio=k;save();radioStart();
+    if(station===k&&radio){radioOff();return;}
+    station=k;radioStart();
   });
 });
 
@@ -699,7 +700,6 @@ function openPlayer(items,label,doneKey){
   var steps=[{type:'ready',ex:work[0].ex,sec:8,side:work[0].side}].concat(work);
   PL={steps:steps,i:0,remaining:0,running:true,last:0,total:steps.reduce(function(a,s){return a+s.sec;},0),label:label,doneKey:doneKey,lastBeep:null};
   unlockSound();
-  if(!radio)radioStart();
   requestWake();
   $('player').hidden=false;$('pRun').hidden=false;$('pDone').hidden=true;$('pControls').hidden=false;$('app').inert=true;
   document.body.style.overflow='hidden';
@@ -713,7 +713,7 @@ function closePlayer(){
   $('app').inert=false;
   clearInterval(timer);cancelAnimationFrame(raf);
   $('player').hidden=true;document.body.style.overflow='';
-  wakeOff();radioStop();
+  wakeOff();radioOff();
   PL=null;
 }
 function finish(){
