@@ -37,14 +37,14 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:10px 0}
 <main>
   <div>
     <h1>Studio Oberkörper</h1>
-    <p class="m">Nach 15 Minuten Laufen, etwa 20 Minuten. <span id="count"></span></p>
+    <p class="m">Nach 15 Minuten Laufen, etwa 25 Minuten. <span id="count"></span></p>
   </div>
   <div class="card">
     <p><b>Pause:</b> etwa 60 Sekunden zwischen den Sätzen.</p>
     <p><b>Gewicht:</b> Am Satzende sollten noch 1 bis 2 saubere Wiederholungen gehen.</p>
     <p><b>Atmung:</b> bei der Anstrengung ausatmen, nicht pressen.</p>
     <p><b>Erstes Gerät:</b> vorher ein leichter Satz zum Aufwärmen. Er zählt nicht mit.</p>
-    <p><b>Noch Zeit?</b> Dann den gestrichelten dritten Satz, zuerst beim Rudern.</p>
+    <p><b>Wird es knapp?</b> Den dritten Satz zuerst bei der Brustpresse weglassen.</p>
     <p><b>Stopp</b> bei stechendem Schmerz oder wenn es in Arm oder Bein zieht oder kribbelt.</p>
   </div>
   <div id="list" style="display:contents"></div>
@@ -55,9 +55,9 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:10px 0}
 (function(){
 'use strict';
 var EX=[
- {n:'Latzug zur Brust',s:2,e:1,r:'8 bis 12',z:'breiter Rücken',c:['Griff etwas breiter als die Schultern, Stange zur oberen Brust ziehen.','Erst die Schulterblätter nach unten, dann die Ellbogen.','Oberkörper ruhig, kein Schwung. Oben fast ganz strecken.'],a:'Klimmzugmaschine'},
- {n:'Brustpresse',s:2,e:1,r:'8 bis 12',z:'Brust, vordere Schulter, Trizeps',c:['Sitz so einstellen, dass die Griffe auf mittlerer Brusthöhe sind.','Schulterblätter zurück und am Polster lassen.','Ellbogen etwas unter Schulterhöhe, langsam zurück.'],a:'Kurzhanteldrücken auf der Bank'},
- {n:'Rudern an der Maschine',s:2,e:1,r:'8 bis 12',z:'mittlerer Rücken',c:['Brust bleibt am Polster, Rücken gerade.','Ellbogen nach hinten ziehen, Schulterblätter 1 Sekunde zusammen.','Vorn die Schulterblätter kontrolliert nach vorn gleiten lassen.'],a:'Rudern am Kabelzug im Sitzen, Oberkörper aufrecht und ruhig'},
+ {n:'Latzug zur Brust',s:3,r:'8 bis 12',z:'breiter Rücken',c:['Griff etwas breiter als die Schultern, Stange zur oberen Brust ziehen.','Erst die Schulterblätter nach unten, dann die Ellbogen.','Oberkörper ruhig, kein Schwung. Oben fast ganz strecken.'],a:'Klimmzugmaschine'},
+ {n:'Brustpresse',s:3,r:'8 bis 12',z:'Brust, vordere Schulter, Trizeps',c:['Sitz so einstellen, dass die Griffe auf mittlerer Brusthöhe sind.','Schulterblätter zurück und am Polster lassen.','Ellbogen etwas unter Schulterhöhe, langsam zurück.'],a:'Kurzhanteldrücken auf der Bank'},
+ {n:'Rudern an der Maschine',s:3,r:'8 bis 12',z:'mittlerer Rücken',c:['Brust bleibt am Polster, Rücken gerade.','Ellbogen nach hinten ziehen, Schulterblätter 1 Sekunde zusammen.','Vorn die Schulterblätter kontrolliert nach vorn gleiten lassen.'],a:'Rudern am Kabelzug im Sitzen, Oberkörper aufrecht und ruhig'},
  {n:'Schulterpresse',s:2,r:'8 bis 12',z:'Schultern, Trizeps',c:['Griffe starten etwa auf Höhe der Ohren.','Rücken am Polster, Bauch fest, kein Hohlkreuz.','Oben nicht hart einrasten, Schultern weg von den Ohren.'],a:'Kurzhanteln im Sitzen, mit Rückenlehne'},
  {n:'Reverse Butterfly',s:2,r:'12 bis 15',z:'hintere Schulter, oberer Rücken',c:['Brust am Polster, Griffe auf Schulterhöhe, Ellbogen leicht gebeugt.','Leichtes Gewicht, die Arme nach außen führen, nicht reißen.','Nacken locker, Schultern unten lassen.'],a:'Face Pulls am Kabelzug'},
  {n:'Bizeps und Trizeps am Kabel',s:2,r:'je 10 bis 15',z:'nur wenn noch Zeit ist',opt:true,c:['Direkt im Wechsel, Pause erst nach beiden.','Ellbogen bleiben eng am Körper und bewegen sich nicht mit.'],a:'Kurzhantelcurls und Trizepsmaschine'}
